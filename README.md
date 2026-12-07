@@ -136,7 +136,7 @@ $ python3 src/pqc_discover.py register --in findings.json --out register.csv
   | Boardroom video codec (Floor 4) | SIP-over-TLS; DTLS-SRTP (ECDH) | 1 | 10 + 3 | Low | Facilities | P1 | Vendor asked | Migrate now |
   | Lobby signage screen | TLS to content service | 3 | 0 + 1 | High | Facilities | P4 | Accepted | OK |
 
-- **Plans the rest:** the design plan (13 compound risks, scenarios and disaster recovery, in the linked live doc), a small [network profile of the CBOM](docs/reference/network-profile.md) (NBOM) and an [audit/attestation scaffold](docs/reference/audit/README.md), each with a worked example.
+- **Plans the rest:** the design plan, and a [risk register](docs/explanation/risk-register.md) of 13 compound risks (rebuilt from this repo's docs; the original lives in a live doc), a small [network profile of the CBOM](docs/reference/network-profile.md) (NBOM) and an [audit/attestation scaffold](docs/reference/audit/README.md), each with a worked example.
 
   A network link as a CBOM asset ([`examples/network-profile.json`](examples/network-profile.json), validates against CycloneDX 1.7). Only links that carry cryptography are modelled; subnets, interfaces and ACLs stay in NetBox or your IaC. This tunnel has a hybrid ML-KEM exchange next to ECDH, so it holds as long as either does:
 
@@ -238,7 +238,7 @@ The docs follow [Diátaxis](https://diataxis.fr/); start at [docs/README.md](doc
 - **Tutorial:** [Getting started](docs/tutorials/getting-started.md)
 - **How-to:** [Scan a network](docs/how-to/scan-a-network.md) · [Import pqcheck results](docs/how-to/import-pqcheck-results.md) · [Build a CBOM and register](docs/how-to/build-a-cbom-and-register.md) · [Survey hardware and OT](docs/how-to/survey-hardware-and-ot.md) · [Ask your cloud provider](docs/how-to/ask-your-cloud-provider.md)
 - **Reference:** [CLI](docs/reference/cli.md) · [Findings format](docs/reference/findings-format.md) · [Algorithm map](docs/reference/algorithm-map.md) · [Network profile](docs/reference/network-profile.md) · [Audit scaffold](docs/reference/audit/README.md) · [Stability](docs/reference/stability.md)
-- **Explanation:** [How PQC Discovery works](docs/explanation/how-pqc-discovery-works.md) · [Design plan](docs/explanation/design-plan.md) · [Target surface and OT](docs/explanation/target-surface-and-ot.md) · [Interactive dashboards](https://evandervecht.github.io/post-quantum/)
+- **Explanation:** [How PQC Discovery works](docs/explanation/how-pqc-discovery-works.md) · [Risk register](docs/explanation/risk-register.md) · [Design plan](docs/explanation/design-plan.md) · [Target surface and OT](docs/explanation/target-surface-and-ot.md) · [Interactive dashboards](https://evandervecht.github.io/post-quantum/)
 
 ## Roadmap
 

@@ -18,7 +18,7 @@ and a static export goes stale quickly.
 - Cloud & VPS, with ready-to-send provider questions
 - Layering the inventory: SBOM, CBOM, OBOM, NBOM, HBOM, MBOM, SaaSBOM
 - Linking it to frameworks, regulation and law (control framework as the hub)
-- Risk register — 13 compound risks (risk / compound effect / solve now / fallback / self-fix)
+- Risk register — 13 compound risks (risk / compound effect / solve now / fallback / self-fix). A rebuilt, readable version is in [risk-register.md](risk-register.md); the original is in the live doc.
 - Real-world scenarios & disaster recovery, incl. worst case (assume breach + harvest),
   limiting the blast radius, and supply-chain depth (vendor & dependency budgets)
 - Test & validation plan
