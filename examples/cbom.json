@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:29352f1c-0699-479d-8f81-fd557de1168e",
+  "serialNumber": "urn:uuid:8cc1fa9e-5e86-4d12-bbe4-7d28da4d403e",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-07T10:16:23Z",
+    "timestamp": "2026-12-07T10:24:52Z",
     "tools": {
       "components": [
         {
@@ -18,7 +18,7 @@
   "components": [
     {
       "type": "cryptographic-asset",
-      "bom-ref": "54969d7a-a31d-4420-9a67-a7b30c19f1f8",
+      "bom-ref": "algo-389fa4507c",
       "name": "ECDSA",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -48,6 +48,30 @@
           "value": "cloudflare.com:443"
         },
         {
+          "name": "pqc:findingIds",
+          "value": "pqc-6d35c511c7"
+        },
+        {
+          "name": "pqc:secrecyYearsMax",
+          "value": "3"
+        },
+        {
+          "name": "pqc:migrateYearsMax",
+          "value": "1"
+        },
+        {
+          "name": "pqc:tierLowest",
+          "value": "1"
+        },
+        {
+          "name": "pqc:priorityHighest",
+          "value": "P2"
+        },
+        {
+          "name": "pqc:owners",
+          "value": "Web platform"
+        },
+        {
           "name": "pqc:pqcheckVerdict",
           "value": "cloudflare.com:443=pq-hybrid/60"
         }
@@ -55,7 +79,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "0a7e0988-16aa-4e53-aa2b-2784ac9e8b6d",
+      "bom-ref": "algo-58bd45d993",
       "name": "ECDSA-SHA256",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -85,6 +109,30 @@
           "value": "cloudflare.com:443"
         },
         {
+          "name": "pqc:findingIds",
+          "value": "pqc-6d35c511c7"
+        },
+        {
+          "name": "pqc:secrecyYearsMax",
+          "value": "3"
+        },
+        {
+          "name": "pqc:migrateYearsMax",
+          "value": "1"
+        },
+        {
+          "name": "pqc:tierLowest",
+          "value": "1"
+        },
+        {
+          "name": "pqc:priorityHighest",
+          "value": "P2"
+        },
+        {
+          "name": "pqc:owners",
+          "value": "Web platform"
+        },
+        {
           "name": "pqc:pqcheckVerdict",
           "value": "cloudflare.com:443=pq-hybrid/60"
         }
@@ -92,7 +140,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "99e109a3-6d36-4f94-aa52-c11326a6f8af",
+      "bom-ref": "algo-a555e855ea",
       "name": "X25519MLKEM768",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -122,6 +170,30 @@
           "value": "cloudflare.com:443"
         },
         {
+          "name": "pqc:findingIds",
+          "value": "pqc-6d35c511c7"
+        },
+        {
+          "name": "pqc:secrecyYearsMax",
+          "value": "3"
+        },
+        {
+          "name": "pqc:migrateYearsMax",
+          "value": "1"
+        },
+        {
+          "name": "pqc:tierLowest",
+          "value": "1"
+        },
+        {
+          "name": "pqc:priorityHighest",
+          "value": "P2"
+        },
+        {
+          "name": "pqc:owners",
+          "value": "Web platform"
+        },
+        {
           "name": "pqc:pqcheckVerdict",
           "value": "cloudflare.com:443=pq-hybrid/60"
         }
@@ -129,7 +201,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "9fa9f3b0-4cab-4b4e-9523-99acac9a9227",
+      "bom-ref": "algo-8b37787451",
       "name": "mlkem768x25519-sha256",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -159,6 +231,30 @@
           "value": "github.com:22"
         },
         {
+          "name": "pqc:findingIds",
+          "value": "pqc-3a04af0172"
+        },
+        {
+          "name": "pqc:secrecyYearsMax",
+          "value": "1"
+        },
+        {
+          "name": "pqc:migrateYearsMax",
+          "value": "0.5"
+        },
+        {
+          "name": "pqc:tierLowest",
+          "value": "2"
+        },
+        {
+          "name": "pqc:priorityHighest",
+          "value": "P3"
+        },
+        {
+          "name": "pqc:owners",
+          "value": "Dev tooling"
+        },
+        {
           "name": "pqc:pqcheckVerdict",
           "value": "github.com:22=pq-hybrid/60"
         }
@@ -166,7 +262,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "ad4f42f9-5dce-4093-a55e-f4d719404181",
+      "bom-ref": "algo-858d3a4733",
       "name": "ssh-ed25519",
       "cryptoProperties": {
         "assetType": "algorithm",
@@ -196,6 +292,30 @@
           "value": "github.com:22"
         },
         {
+          "name": "pqc:findingIds",
+          "value": "pqc-3a04af0172"
+        },
+        {
+          "name": "pqc:secrecyYearsMax",
+          "value": "1"
+        },
+        {
+          "name": "pqc:migrateYearsMax",
+          "value": "0.5"
+        },
+        {
+          "name": "pqc:tierLowest",
+          "value": "2"
+        },
+        {
+          "name": "pqc:priorityHighest",
+          "value": "P3"
+        },
+        {
+          "name": "pqc:owners",
+          "value": "Dev tooling"
+        },
+        {
           "name": "pqc:pqcheckVerdict",
           "value": "github.com:22=pq-hybrid/60"
         }
@@ -203,7 +323,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "e26c53eb-f3bf-4ccf-b730-3c228a8e7a50",
+      "bom-ref": "proto-ssh-any",
       "name": "SSH",
       "cryptoProperties": {
         "assetType": "protocol",
@@ -215,8 +335,8 @@
             }
           ],
           "cryptoRefArray": [
-            "9fa9f3b0-4cab-4b4e-9523-99acac9a9227",
-            "ad4f42f9-5dce-4093-a55e-f4d719404181"
+            "algo-858d3a4733",
+            "algo-8b37787451"
           ]
         }
       },
@@ -224,12 +344,36 @@
         {
           "name": "pqc:observedAt",
           "value": "github.com:22"
+        },
+        {
+          "name": "pqc:findingIds",
+          "value": "pqc-3a04af0172"
+        },
+        {
+          "name": "pqc:secrecyYearsMax",
+          "value": "1"
+        },
+        {
+          "name": "pqc:migrateYearsMax",
+          "value": "0.5"
+        },
+        {
+          "name": "pqc:tierLowest",
+          "value": "2"
+        },
+        {
+          "name": "pqc:priorityHighest",
+          "value": "P3"
+        },
+        {
+          "name": "pqc:owners",
+          "value": "Dev tooling"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "23e5d0c9-e98f-43cf-8f87-3015c45ef6d5",
+      "bom-ref": "proto-tls-1.3",
       "name": "TLS 1.3",
       "cryptoProperties": {
         "assetType": "protocol",
@@ -242,9 +386,9 @@
             }
           ],
           "cryptoRefArray": [
-            "0a7e0988-16aa-4e53-aa2b-2784ac9e8b6d",
-            "54969d7a-a31d-4420-9a67-a7b30c19f1f8",
-            "99e109a3-6d36-4f94-aa52-c11326a6f8af"
+            "algo-389fa4507c",
+            "algo-58bd45d993",
+            "algo-a555e855ea"
           ]
         }
       },
@@ -252,6 +396,30 @@
         {
           "name": "pqc:observedAt",
           "value": "cloudflare.com:443"
+        },
+        {
+          "name": "pqc:findingIds",
+          "value": "pqc-6d35c511c7"
+        },
+        {
+          "name": "pqc:secrecyYearsMax",
+          "value": "3"
+        },
+        {
+          "name": "pqc:migrateYearsMax",
+          "value": "1"
+        },
+        {
+          "name": "pqc:tierLowest",
+          "value": "1"
+        },
+        {
+          "name": "pqc:priorityHighest",
+          "value": "P2"
+        },
+        {
+          "name": "pqc:owners",
+          "value": "Web platform"
         }
       ]
     }

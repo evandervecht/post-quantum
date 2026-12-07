@@ -87,11 +87,11 @@ $ python3 src/pqc_discover.py register --in findings.json --out register.csv
 
 - **Writes a register:** a CSV whose columns match the inventory sheet. The scan fills what it can observe; you fill secrecy years, migration years, agility, owner and priority.
 
-  What the scan writes ([`register.csv`](examples/register.csv)): asset, algorithm, quantum-vulnerable, ports and notes are filled, everything else is empty.
+  What the scan writes ([`register.csv`](examples/register.csv)): asset, algorithm, quantum-vulnerable, ports, a stable `ID` and what was observed are filled, everything a person must answer is empty.
 
   ```csv
-  Asset / system,Algorithm,Purpose,Quantum-vulnerable?,Tier,...,Secrecy yrs (X),Migrate yrs (Y),Agility,...,Owner,Priority,Status,Notes
-  cloudflare.com:443 (TLS),ECDSA 256,TLS,Yes,,...,,,,...,,,Not started,"TLS 1.3; pqcheck pq-hybrid 60/100 ALARM; still accepts: TLSv1.0, TLSv1.1, ..."
+  Asset / system,Algorithm,Purpose,Quantum-vulnerable?,Tier,...,Secrecy yrs (X),Migrate yrs (Y),Agility,...,Owner,Priority,Status,Notes,...,ID,Observed
+  cloudflare.com:443 (TLS),ECDSA 256,TLS,Yes,,...,,,,...,,,Not started,,...,pqc-6d35c511c7,"TLS 1.3; pqcheck pq-hybrid 60/100 ALARM; still accepts: TLSv1.0, ..."
   ```
 
   After you fill in your part ([`register-filled.csv`](examples/register-filled.csv), made-up values):
@@ -101,6 +101,13 @@ $ python3 src/pqc_discover.py register --in findings.json --out register.csv
   | cloudflare.com:443 (TLS) | ECDSA 256 | Yes | 1 | 3 + 1 | High | Web platform | P2 | In progress |
   | github.com:22 (SSH) | ssh-ed25519 | Yes | 2 | 1 + 0.5 | High | Dev tooling | P3 | Waiting on vendor |
   | main.tf:1 aws_lb_listener.web (Terraform) | old | Yes | 1 | 7 + 1 | Medium | Cloud team | P1 | Not started |
+
+  Every finding carries a stable `ID`, so the two files stay joined. Run `register` again after the next scan and it **updates your file in place**: it refreshes what was observed and keeps your answers. Hand the filled register to the CBOM and your X, Y, owner and priority ride along on the matching components:
+
+  ```sh
+  python3 src/pqc_discover.py register --in findings.json --out register.csv     # updates, never drops your columns
+  python3 src/pqc_discover.py cbom --in findings.json --register register.csv --out cbom.json
+  ```
 
 - **Surveys what no scan reaches:** a questionnaire and template for HSMs, TPMs, secure elements, secure-boot roots and meeting-room and building devices, whose rows join the register.
 
@@ -168,7 +175,7 @@ The same steps are available to Claude Code as the `pqc-discovery` skill in [`.c
 
 ## Examples
 
-[`examples/`](examples/) has real output and filled-in samples. This is [`register-filled.csv`](examples/register-filled.csv): the first three columns come from the scan (and pqcheck's verdict lands in Notes); X, Y, agility, owner and priority are a person's answers. The values here are made up.
+[`examples/`](examples/) has real output and filled-in samples. This is [`register-filled.csv`](examples/register-filled.csv): the first three columns come from the scan (and pqcheck's verdict lands in Observed); X, Y, agility, owner and priority are a person's answers. The values here are made up.
 
 | Asset / system | Algorithm | Quantum-vulnerable? | X + Y (yrs) | Agility | Owner | Priority |
 |---|---|---|---|---|---|---|

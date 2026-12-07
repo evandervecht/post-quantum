@@ -29,11 +29,11 @@ Tier by what the device handles, not by how it looks. A device whose X + Y is lo
 ## 4. Merge into the register
 
 ```sh
-python3 src/pqc_discover.py register --in findings.json --out register.csv
 tail -n +2 hardware-ot-survey.csv >> register.csv   # skip the header row
+python3 src/pqc_discover.py register --in findings.json --out register.csv
 ```
 
-Both files use the same columns, so the result is one register.
+Both files use the same columns. The second command gives each surveyed row a stable `ID` (`pqc-m-` plus a hash of the asset name) and leaves your answers alone, because the scan never saw those rows. Keep the asset name unchanged afterwards: it's what the ID is made from.
 
 ## What this does not do
 

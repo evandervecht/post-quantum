@@ -41,8 +41,17 @@ python3 src/pqc_discover.py register --in findings.json --out register.csv
 Open `register.csv` in a spreadsheet. Each row is one place where cryptography lives.
 
 - **Algorithm** and **Quantum-vulnerable?** are filled by the scan.
-- **Notes** holds the protocol, cipher, expiry and, if you ran pqcheck, its verdict and the first action it suggests.
+- **Observed** holds the protocol, cipher, expiry and, if you ran pqcheck, its verdict and the first action it suggests. **Notes** is yours.
+- **ID** is a stable key for the row. Keep it: it's how the next scan finds your answers again.
 - **Secrecy yrs (X)**, **Migrate yrs (Y)**, **Owner** and **Priority** are empty on purpose: those need a person who knows the system.
+
+## 6. Scan again without losing your answers
+
+Fill in X, Y, owner and priority, save, then run the scan and the same `register` command again. The file is updated in place: observations refresh, your columns stay, and rows the scan didn't see are kept. Then give the CBOM your answers:
+
+```sh
+python3 src/pqc_discover.py cbom --in findings.json --register register.csv --out cbom.json
+```
 
 Open `cbom.json` to see one `cryptographic-asset` per distinct algorithm, with where it was observed and a `pqc:quantumVulnerable` property.
 
