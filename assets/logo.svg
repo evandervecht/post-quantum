@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="PQC Discovery logo">
+  <rect width="160" height="160" rx="32" fill="#0F1B33"/>
+  <path d="M80 24 128 42v40c0 28-20 46-48 56-28-10-48-28-48-56V42z" fill="none" stroke="#2DD4BF" stroke-width="7" stroke-linejoin="round"/>
+  <g fill="#FF7A59"><circle cx="80" cy="62" r="7"/><circle cx="58" cy="92" r="7"/><circle cx="102" cy="92" r="7"/></g>
+  <path d="M80 62 58 92h44z" fill="none" stroke="#FF7A59" stroke-width="4" stroke-linejoin="round"/>
+</svg>

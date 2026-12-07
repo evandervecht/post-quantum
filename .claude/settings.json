@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(git tag:*)",
+      "Bash(gh release:*)",
+      "Bash(gh pr merge:*)",
+      "Edit(.github/workflows/**)",
+      "Write(.github/workflows/**)",
+      "Bash(python3 src/pqc_discover.py scan:*)",
+      "Bash(python3 src/pqc_discover.py pqcheck:*)",
+      "Bash(python3 src/pqc_discover.py cloudscan:*)"
+    ],
+    "deny": [
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Edit(**/*.pem)",
+      "Edit(**/*.key)"
+    ]
+  }
+}

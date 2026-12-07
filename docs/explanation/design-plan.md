@@ -28,11 +28,11 @@ and a static export goes stale quickly.
 
 ## Companion files in this bundle
 
-- `nbom-spec-proposal.md` + `nbom-schema.json` — the draft NBOM (Network BOM) proposal and JSON Schema
-- `provider-pqc-questions.md` — support-ticket templates (AWS, Azure, OVHcloud, netcup, STACKIT)
-- `cryptographic-inventory-register.csv` — the fill-in CBOM register
-- `../dashboard/` — workflows, blast-radius heatmap, engine animation, real-world race, linkage graph
-- `../pqc-discovery/` — the runnable discovery skill (scan / certscan / codescan / cloudscan)
+- `../reference/nbom-spec.md` + `../reference/nbom-schema.json` — the draft NBOM (Network BOM) proposal and JSON Schema
+- `../how-to/ask-your-cloud-provider.md` — support-ticket templates (AWS, Azure, OVHcloud, netcup, STACKIT)
+- `../reference/cryptographic-inventory-register.csv` — the fill-in CBOM register
+- `../../assets/dashboard/` — workflows, blast-radius heatmap, engine animation, real-world race, linkage graph
+- `../../src/pqc_discover.py` — the runnable discovery tool (scan / certscan / codescan / cloudscan)
 
 ## Live companion artifacts
 

@@ -1,5 +1,25 @@
-pqc-discovery/bin/
+# Built by ./install.sh (pinned pqcheck), never committed
+/bin/
+
+# Python
 __pycache__/
 *.pyc
+
+# Scan output: it holds hostnames, IPs and key fingerprints of your network
 findings.json
+cbom.json
+register.csv
 pqcheck-data/
+
+# OS and editor clutter
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Local Claude Code settings
+.claude/settings.local.json
+# Secrets must never be committed.
+*.pem
+*.key
+.env

@@ -69,7 +69,7 @@ Device / segment (L2–L4): `interfaces[]` (addresses, vlan, macsec, cryptoRef),
 vrf, zone), `routing` (protocols, rpki, bgpsec, `bgpPeers[]` with localAsn/peerAsn/prefixes/
 sessionProtection/cryptoRef), `tunnels[]` (type ipsec|macsec|wireguard|…, cryptoRef), `acls[]`.
 
-The full JSON Schema is in `nbom-schema.json` beside this file.
+The full JSON Schema is in [`nbom-schema.json`](nbom-schema.json) beside this file.
 
 ## 6. Examples
 

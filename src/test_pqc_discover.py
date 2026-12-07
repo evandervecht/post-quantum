@@ -1,0 +1,77 @@
+"""Tests for the pqcheck adapter and classification. Run: python3 -m unittest discover -s src"""
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pqc_discover as pd  # noqa: E402
+
+TLS_RUN = {
+    "version": "v0.1.0",
+    "handshakes": [{
+        "target": "a.example", "host": "a.example", "port": 443, "mode": "tls",
+        "protocol": "TLS 1.3", "cipher": "TLS_AES_128_GCM_SHA256", "group": "X25519MLKEM768",
+        "pq_groups": ["X25519MLKEM768"], "accepts_old": ["TLSv1.0"], "accepts_tls12": True,
+        "engine": "go",
+        "certs": [{"role": "leaf", "public_key_algorithm": "ECDSA", "bits": 256,
+                   "signature_algorithm": "ECDSA-SHA256", "not_after": "2027-02-01T00:00:00Z"}],
+        "score": {"name": "a.example", "kind": "tls", "points": 60, "band": "alarm",
+                  "family": "pq-hybrid", "alarm": True, "reasons": ["r"], "actions": ["a"],
+                  "where": "a.example:443"},
+    }],
+    "scores": [{"name": "a.example", "kind": "tls"}],
+}
+SSH_RUN = {
+    "version": "v0.1.0",
+    "handshakes": [{
+        "host": "b.example", "port": 22, "mode": "ssh", "host_key": "ssh-ed25519",
+        "remote_software": "OpenSSH_10.0", "server_algos": ["mlkem768x25519-sha256"],
+        "score": {"name": "ssh://b.example", "kind": "ssh", "family": "pq-hybrid", "points": 60,
+                  "alarm": True, "where": "b.example:22",
+                  "parts": [{"name": "key exchange", "state": "pq",
+                             "detail": "mlkem768x25519-sha256"}]},
+    }],
+}
+
+
+class Adapter(unittest.TestCase):
+    def test_tls_handshake_maps_to_finding(self):
+        (rec,) = pd.pqcheck_to_findings(TLS_RUN)
+        self.assertEqual(rec["location"], "a.example:443")
+        self.assertEqual(rec["key_exchange"], "X25519MLKEM768")
+        self.assertEqual((rec["key_algorithm"], rec["key_size"]), ("ECDSA", 256))
+        self.assertEqual(rec["pq_family"], "pq-hybrid")
+        self.assertTrue(rec["pq_alarm"])
+        self.assertEqual(rec["accepts_old"], ["TLSv1.0"])
+        self.assertEqual(rec["source"], "pqcheck v0.1.0")
+
+    def test_hybrid_kex_is_safe_but_classical_certificate_is_not(self):
+        (rec,) = pd.pqcheck_to_findings(TLS_RUN)
+        self.assertEqual(pd.classify_algorithm(rec["key_exchange"])["quantum_vulnerable"], "No")
+        self.assertEqual(rec["classification"]["quantum_vulnerable"], "Yes")
+
+    def test_ssh_key_exchange_comes_from_parts_when_group_is_empty(self):
+        (rec,) = pd.pqcheck_to_findings(SSH_RUN)
+        self.assertEqual(rec["key_exchange"], "mlkem768x25519-sha256")
+        self.assertEqual(rec["key_algorithm"], "ssh-ed25519")
+
+    def test_score_without_typed_record_is_kept(self):
+        run = {"version": "v", "scores": [{"name": "x", "kind": "dep", "family": "rsa",
+                                           "points": 50, "where": "go.mod"}]}
+        (rec,) = pd.pqcheck_to_findings(run)
+        self.assertEqual(rec["location"], "go.mod")
+        self.assertEqual(rec["classification"]["quantum_vulnerable"], "Yes")
+
+    def test_no_double_count_when_score_is_typed(self):
+        self.assertEqual(len(pd.pqcheck_to_findings(TLS_RUN)), 1)
+
+
+class Classify(unittest.TestCase):
+    def test_families(self):
+        self.assertEqual(pd.classify_algorithm("ML-DSA-65")["quantum_vulnerable"], "No")
+        self.assertEqual(pd.classify_algorithm("RSA")["quantum_vulnerable"], "Yes")
+        self.assertEqual(pd.classify_algorithm("")["quantum_vulnerable"], "Unknown")
+
+
+if __name__ == "__main__":
+    unittest.main()

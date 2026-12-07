@@ -1,64 +1,142 @@
-# Post-Quantum Crypto bundle
+<p align="center"><img src="assets/logo.svg" width="160" alt="PQC Discovery logo"></p>
 
-Everything from the PQC session, in one place. Created 2026-12-04.
+<h1 align="center">PQC Discovery</h1>
 
-## Contents
+<p align="center">
+  <!-- CI -->
+  <a href="https://github.com/evandervecht/post-quantum/actions/workflows/ci.yml">
+    <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/evandervecht/post-quantum/ci.yml?branch=main&label=CI&style=for-the-badge">
+  </a>
+  <!-- License -->
+  <a href="https://github.com/evandervecht/post-quantum/blob/main/LICENSE">
+    <img alt="License" src="https://img.shields.io/badge/license-MIT-009688.svg?style=for-the-badge">
+  </a>
+  <!-- Docs -->
+  <a href="https://diataxis.fr/">
+    <img alt="Documentation: Diátaxis" src="https://img.shields.io/badge/docs-Di%C3%A1taxis-009485?logo=readthedocs&logoColor=white&style=for-the-badge">
+  </a>
+</p>
+<p align="center">
+  <!-- Tools and formats it works with; see docs/reference/cli.md -->
+  <a href="docs/how-to/import-pqcheck-results.md">
+    <img alt="Uses pqcheck" src="https://img.shields.io/badge/uses-pqcheck-00ADD8?logo=go&logoColor=white&style=for-the-badge">
+  </a>
+  <a href="docs/reference/findings-format.md">
+    <img alt="Outputs CycloneDX CBOM 1.6" src="https://img.shields.io/badge/outputs-CycloneDX%20CBOM%201.6-1F6FEB?style=for-the-badge">
+  </a>
+  <a href="docs/reference/nbom-spec.md">
+    <img alt="NBOM draft" src="https://img.shields.io/badge/spec-NBOM%20draft-673AB7?style=for-the-badge">
+  </a>
+</p>
+<p align="center">
+  <!-- Issues -->
+  <a href="https://github.com/evandervecht/post-quantum/issues">
+    <img alt="GitHub Issues" src="https://img.shields.io/github/issues/evandervecht/post-quantum?color=F44336&style=for-the-badge">
+  </a>
+  <!-- Stars -->
+  <a href="https://github.com/evandervecht/post-quantum/stargazers">
+    <img alt="GitHub Stars" src="https://img.shields.io/github/stars/evandervecht/post-quantum?color=FFEB3B&style=for-the-badge">
+  </a>
+  <!-- Forks -->
+  <a href="https://github.com/evandervecht/post-quantum/network">
+    <img alt="GitHub Forks" src="https://img.shields.io/github/forks/evandervecht/post-quantum?color=2196F3&style=for-the-badge">
+  </a>
+</p>
+<p align="center">
+  <!-- Stack -->
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.9%2B-3776AB.svg?logo=python&logoColor=white&style=for-the-badge">
+  <img alt="Go" src="https://img.shields.io/badge/pqcheck-Go%201.27-00ADD8.svg?logo=go&logoColor=white&style=for-the-badge">
+  <img alt="macOS" src="https://img.shields.io/badge/macOS-tested-000000.svg?logo=apple&logoColor=white&style=for-the-badge">
+  <img alt="Linux" src="https://img.shields.io/badge/Linux-CI-FCC624.svg?logo=linux&logoColor=black&style=for-the-badge">
+</p>
+
+A cryptographic inventory for the post-quantum migration. PQC Discovery finds where your network, certificates, source code and cloud keys still rely on quantum-vulnerable cryptography, then writes it down as a CycloneDX CBOM and a fill-in register your team can prioritise. It comes with the design plan, risk register and specs around it.
+
+Already using [pqcheck](https://github.com/jverhoeks/postquantum)? It grades live endpoints, keys, dependencies, Terraform and AWS resources, and is very good at that. PQC Discovery runs it for you, keeps its verdicts, and adds the inventory and governance layer on top: CBOM, register, secrecy-lifetime thinking, risk register and audit scaffolds. They work well side by side.
 
 ```
-pqc-bundle/
-├── README.md                       this file
-├── chat-transcript.md              condensed record of the whole conversation
-├── docs/
-│   ├── design-plan.md              the full design doc (AI threat engine, risk register,
-│   │                               scenarios + DR, worst case, blast radius, tests, refs)
-│   │                               — the two diagrams show as text placeholders; the live
-│   │                               editable version is in Claude artifacts
-│   ├── cryptographic-inventory-register.csv   the fill-in CBOM register (Tier, Hardware-rooted?, Provider)
-│   ├── provider-pqc-questions.md   ready-to-send support tickets (AWS, Azure, OVHcloud, netcup, STACKIT)
-│   └── nbom-spec-proposal.md       draft NBOM (Network BOM) spec as a CycloneDX extension
-├── dashboard/
-│   ├── pqc-workflows.html          interactive walkthrough — pick a scenario, step through it
-│   ├── pqc-blast-radius-heatmap.html  interactive risk matrix — add vendors/deps, see the score
-│   ├── pqc-engine-animation.html   RSA-2048 worked example through the System 1 + System 2 loop
-│   └── pqc-realworld-race.html     animated harvest-now race against Q-day (Mosca)
-└── pqc-discovery/                  the discovery skill (runnable; scan / certscan / codescan / cloudscan)
-    ├── SKILL.md
-    ├── scripts/pqc_discover.py     scan / certscan / codescan -> cbom / register
-    └── references/algorithm-map.md classification table + NIST/NSA references
+$ python3 src/pqc_discover.py pqcheck probe --targets cloudflare.com,ssh://github.com --out findings.json
+    cloudflare.com:443           pq-hybrid  ALARM     60
+    github.com:22                pq-hybrid  ALARM     60
+$ python3 src/pqc_discover.py register --in findings.json --out register.csv
 ```
 
-## Using the discovery skill
+<p align="center"><sub>Real output, 7 December 2026. Both score 60 because they still accept old cryptography: Cloudflare accepts TLS 1.0 and static-RSA key exchange, GitHub still offers <code>ssh-rsa</code>.</sub></p>
 
-Runs locally on an **authorized** network (not a cloud session — it needs to reach the LAN /
-files). Needs Python 3.9+ and, for certificate details, `pip install cryptography`.
+## What it does
 
+- **Scans the network** for TLS and SSH on common ports and records the protocol, cipher, key exchange, certificate key and signature.
+- **Reads certificate stores:** key algorithm, size, signature and expiry of every `.pem`, `.crt`, `.cer` and `.der` under a path.
+- **Reads source code** for cryptographic API use (RSA, ECDSA, ECDH, Ed25519, DH, legacy and PQC), one finding per file and algorithm with the line as evidence.
+- **Reads managed keys** from AWS KMS and ACM and Azure Key Vault, tagged with the provider.
+- **Runs pqcheck** for what a plain scan can't see: each ML-KEM group offered on its own, TLS 1.0/1.1, SHA-1 and static-RSA downgrade tests, the SSH key exchange offer, STARTTLS services, lockfile dependencies, Terraform and AWS resources.
+- **Classifies** each algorithm as quantum-vulnerable (Shor), fine, or legacy, with a note.
+- **Writes a CBOM:** a CycloneDX 1.6 Cryptographic Bill of Materials, one crypto-asset per distinct algorithm with where it was seen and who provides it.
+- **Writes a register:** a CSV whose columns match the inventory sheet. The scan fills what it can observe; you fill secrecy years, migration years, agility, owner and priority.
+- **Plans the rest:** the design plan, 13 compound risks, scenarios and disaster recovery, a draft NBOM spec and an audit/attestation scaffold.
+
+It only observes. It never attacks, cracks or weakens anything. Findings stay on your machine, in a file you choose.
+
+## Install
+
+You need Python 3.9 or later. For certificate details, `pip install cryptography`.
+
+```sh
+git clone https://github.com/evandervecht/post-quantum.git
+cd post-quantum
+python3 src/pqc_discover.py --help
 ```
-cd pqc-discovery/scripts
-python3 pqc_discover.py scan     --targets 10.0.0.0/24,host.internal --out findings.json
-python3 pqc_discover.py certscan --paths /etc/ssl/certs,/opt/app/certs --out findings.json --merge
-python3 pqc_discover.py codescan --paths /srv/repo                     --out findings.json --merge
-python3 pqc_discover.py cloudscan --provider aws                       --out findings.json --merge
-python3 pqc_discover.py pqcheck probe --targets example.com,ssh://host --out findings.json --merge   # needs scripts/install_pqcheck.sh
-python3 pqc_discover.py cbom     --in findings.json --out cbom.json
-python3 pqc_discover.py register --in findings.json --out register.csv
+
+To use the pqcheck pass, build the pinned release (needs [Go 1.27 or later](https://go.dev/dl/)):
+
+```sh
+./install.sh    # builds pqcheck into ./bin and prints its version
 ```
 
-`register.csv` has the same columns as the register in `docs/`, so the output drops straight in.
+> **Only scan what you're allowed to.** Use networks and accounts you own or have written permission to test. Active scanning trips IDS/EDR, so tell the network owner it's running.
 
-**Authorization:** only scan networks you own or are explicitly authorized to test. The tool is
-observation-only (it never attacks or weakens anything), but active scanning still trips IDS/EDR.
+## Use
 
-## The short version of the plan
+```sh
+python3 src/pqc_discover.py scan     --targets 10.0.0.0/24,host.internal --out findings.json
+python3 src/pqc_discover.py certscan --paths /etc/ssl/certs --out findings.json --merge
+python3 src/pqc_discover.py codescan --paths /srv/repo --out findings.json --merge
+python3 src/pqc_discover.py cloudscan --provider aws --out findings.json --merge
+python3 src/pqc_discover.py pqcheck probe --targets example.com,mx://example.com --out findings.json --merge
+python3 src/pqc_discover.py cbom     --in findings.json --out cbom.json
+python3 src/pqc_discover.py register --in findings.json --out register.csv
+```
 
-- Harvest-now-decrypt-later means long-lived secrets are already at risk; migrate those first.
-- No proof of safety exists; use hybrid (classical + PQC), stay algorithm-agile, diversify math.
-- Inventory first (CBOM) — you can't migrate what you can't see. That's what the skill is for.
-- Under assume-breach + harvest, confidentiality loss is unrecoverable; shrink blast radius
-  (fewer vendors, fewer dependencies, segment, short-lived secrets, protect trust roots first).
+The same steps are available to Claude Code as the `pqc-discovery` skill in [`.claude/skills/`](.claude/skills/pqc-discovery/SKILL.md).
 
-## External dependency: pqcheck
+## Documentation
 
-`pqc_discover.py pqcheck ...` shells out to [jverhoeks/postquantum](https://github.com/jverhoeks/postquantum)
-(Apache-2.0, Go 1.27+), pinned by commit in `pqc-discovery/scripts/install_pqcheck.sh`. It cannot be
-imported as a library (all packages are `internal/`), so it is used as a CLI with `--json`. The
-binary goes to `pqc-discovery/bin/` and is not part of the zip.
+The docs follow [Diátaxis](https://diataxis.fr/); start at [docs/README.md](docs/README.md).
+
+- **Tutorial:** [Getting started](docs/tutorials/getting-started.md)
+- **How-to:** [Scan a network](docs/how-to/scan-a-network.md) · [Import pqcheck results](docs/how-to/import-pqcheck-results.md) · [Build a CBOM and register](docs/how-to/build-a-cbom-and-register.md) · [Ask your cloud provider](docs/how-to/ask-your-cloud-provider.md)
+- **Reference:** [CLI](docs/reference/cli.md) · [Findings format](docs/reference/findings-format.md) · [Algorithm map](docs/reference/algorithm-map.md) · [NBOM spec](docs/reference/nbom-spec.md) · [Audit scaffold](docs/reference/audit/README.md) · [Stability](docs/reference/stability.md)
+- **Explanation:** [How PQC Discovery works](docs/explanation/how-pqc-discovery-works.md) · [Design plan](docs/explanation/design-plan.md) · [Target surface and OT](docs/explanation/target-surface-and-ot.md) · [Interactive dashboards](assets/dashboard/)
+
+## Roadmap
+
+Scope per version is in [SPEC.md](SPEC.md).
+
+**Next:** tests for the scan, certscan and codescan passes, and a decision whether `pqcheck probe` replaces our own `scan`.
+
+**Later:** more providers in `cloudscan`.
+
+**Maybe later**, still being thought through:
+
+- **NBOM generation:** emit the draft Network BOM from scan results, not only specify it.
+- **Hardware and OT survey:** a guided questionnaire for what no scan reaches (HSMs, TPMs, meeting-room devices).
+
+**Not planned.** PQC Discovery is about knowing where the cryptography is, not about breaking or changing it.
+
+- **Attacking or weakening anything:** no exploitation, cracking or downgrade attempts of our own.
+- **Generating keys or certificates:** `pqcheck gen` does that; we don't wrap it.
+- **Re-implementing pqcheck's probes:** its TLS, SSH and STARTTLS probing is the measurement engine here.
+
+## License
+
+[MIT](LICENSE). pqcheck is a separate project under Apache-2.0 and is built from source on your machine, not redistributed here.

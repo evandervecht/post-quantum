@@ -572,7 +572,7 @@ def cmd_cloudscan(args):
 # pqcheck adapter. pqcheck (github.com/jverhoeks/postquantum) is a Go CLI that grades live
 # TLS/SSH/STARTTLS endpoints, keys, certificates, Terraform, lockfile dependencies and AWS
 # resources. All its packages are internal/, so it cannot be imported: we run the binary with
-# --json and translate its run document into our findings shape. Install: scripts/install_pqcheck.sh
+# --json and translate its run document into our findings shape. Install: install.sh
 # ---------------------------------------------------------------------------------------------
 PQCHECK_MODES = {
     # mode -> (pqcheck argv prefix, which of our args feed it)
@@ -707,7 +707,7 @@ def pqcheck_to_findings(run):
 def cmd_pqcheck(args):
     binary = find_pqcheck(args.pqcheck)
     if not binary:
-        print("[!] pqcheck not found. Run scripts/install_pqcheck.sh, or pass --pqcheck PATH / set "
+        print("[!] pqcheck not found. Run install.sh, or pass --pqcheck PATH / set "
               "$PQCHECK.", file=sys.stderr)
         sys.exit(2)
     items = [t.strip() for t in (args.targets or "").split(",") if t.strip()]

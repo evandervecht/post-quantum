@@ -50,13 +50,13 @@ than implying the scan is the whole picture.
 
 ## Steps
 
-Run from `scripts/`. Collect findings with any of the three scans (use `--merge` to combine
+Run from the repo root as `python3 src/pqc_discover.py`. Collect findings with any of the three scans (use `--merge` to combine
 them into one `findings.json`), then produce the CBOM and register from that file.
 
 1. **Scan** (network) — probe hosts and ports:
 
    ```
-   python3 pqc_discover.py scan --targets 10.0.0.0/24,example.internal --out findings.json
+   python3 src/pqc_discover.py scan --targets 10.0.0.0/24,example.internal --out findings.json
    ```
 
    Options: `--ports` (comma list; defaults cover common TLS/SSH/DB ports), `--timeout`
@@ -65,7 +65,7 @@ them into one `findings.json`), then produce the CBOM and register from that fil
 1b. **Certscan** (certificate stores) — parse cert files on disk, merging into the same file:
 
    ```
-   python3 pqc_discover.py certscan --paths /etc/ssl/certs,/opt/app/certs --out findings.json --merge
+   python3 src/pqc_discover.py certscan --paths /etc/ssl/certs,/opt/app/certs --out findings.json --merge
    ```
 
    Needs the `cryptography` package. Records key algorithm, size, signature and expiry per cert.
@@ -73,7 +73,7 @@ them into one `findings.json`), then produce the CBOM and register from that fil
 1c. **Codescan** (source) — scan a source tree for crypto usage, merging in:
 
    ```
-   python3 pqc_discover.py codescan --paths /srv/repo --out findings.json --merge
+   python3 src/pqc_discover.py codescan --paths /srv/repo --out findings.json --merge
    ```
 
    Options: `--max-bytes` (skip larger files, default 2 MB). Reports one finding per
@@ -82,8 +82,8 @@ them into one `findings.json`), then produce the CBOM and register from that fil
 1d. **Cloudscan** (managed keys) — query a cloud provider for the algorithms of your keys:
 
    ```
-   python3 pqc_discover.py cloudscan --provider aws --out findings.json --merge
-   python3 pqc_discover.py cloudscan --provider azure --vault my-key-vault --out findings.json --merge
+   python3 src/pqc_discover.py cloudscan --provider aws --out findings.json --merge
+   python3 src/pqc_discover.py cloudscan --provider azure --vault my-key-vault --out findings.json --merge
    ```
 
    Needs the provider CLI on PATH, authenticated to your account (`aws`, or `az`). AWS reads KMS
@@ -97,23 +97,23 @@ them into one `findings.json`), then produce the CBOM and register from that fil
    (SMTP/IMAP/LDAP/Postgres/MySQL, `mx://`), lockfile dependency grading, Terraform, AWS resources.
 
    ```
-   scripts/install_pqcheck.sh            # one-off: builds the pinned commit into ../bin (Go 1.27+)
-   python3 pqc_discover.py pqcheck probe --targets example.com,ssh://bastion.internal,mx://example.com --out findings.json --merge
-   python3 pqc_discover.py pqcheck deps --targets /srv/repo --out findings.json --merge
-   python3 pqc_discover.py pqcheck terraform --targets /srv/infra --out findings.json --merge
-   python3 pqc_discover.py pqcheck cloud-aws --region eu-west-1 --out findings.json --merge
+   ./install.sh                         # one-off: builds the pinned commit into bin/ (Go 1.27+)
+   python3 src/pqc_discover.py pqcheck probe --targets example.com,ssh://bastion.internal,mx://example.com --out findings.json --merge
+   python3 src/pqc_discover.py pqcheck deps --targets /srv/repo --out findings.json --merge
+   python3 src/pqc_discover.py pqcheck terraform --targets /srv/infra --out findings.json --merge
+   python3 src/pqc_discover.py pqcheck cloud-aws --region eu-west-1 --out findings.json --merge
    ```
 
    Modes: probe, ssh, certs, terraform, deps, cloud-aws, workstation, server. Each finding keeps
    pqcheck's verdict (`pq_family`, `pq_points`, `pq_alarm`, reasons, actions) and flows into the CBOM
-   (`pqc:pqcheckVerdict`) and register (Notes). Binary lookup: `--pqcheck`, `$PQCHECK`, `../bin`, PATH.
+   (`pqc:pqcheckVerdict`) and register (Notes). Binary lookup: `--pqcheck`, `$PQCHECK`, `bin/`, PATH.
    Same authorization rules apply: `probe` and `cloud-aws` touch other systems with your credentials.
-   Pinned commit lives in `install_pqcheck.sh`; review the upstream diff before bumping it.
+   Pinned commit lives in `install.sh`; review the upstream diff before bumping it.
 
 2. **CBOM** — convert the merged findings to a CycloneDX 1.6 Cryptographic Bill of Materials:
 
    ```
-   python3 pqc_discover.py cbom --in findings.json --out cbom.json
+   python3 src/pqc_discover.py cbom --in findings.json --out cbom.json
    ```
 
    The CBOM is intentionally simple (one `cryptographic-asset` component per distinct
@@ -123,7 +123,7 @@ them into one `findings.json`), then produce the CBOM and register from that fil
 3. **Register** — convert findings to a CSV matching the cryptographic-inventory register:
 
    ```
-   python3 pqc_discover.py register --in findings.json --out register.csv
+   python3 src/pqc_discover.py register --in findings.json --out register.csv
    ```
 
    Columns match the CBOM register sheet exactly (Asset / system, Algorithm, Purpose,
@@ -133,7 +133,7 @@ them into one `findings.json`), then produce the CBOM and register from that fil
 
 ## How to classify
 
-The script labels each algorithm using `references/algorithm-map.md`:
+The script labels each algorithm using `docs/reference/algorithm-map.md`:
 
 - Public-key (RSA, DSA, DH/DHE, ECDSA, ECDH/ECDHE, Ed25519/Ed448, X25519/X448) → **quantum-vulnerable** (Shor).
 - Symmetric (AES, ChaCha20) and hashes (SHA-256/384/512, SHA3) → **not primarily at risk**; note to use 256-bit / SHA-256+ (Grover only halves strength). Legacy (3DES, RC4, MD5, SHA-1) flagged to replace regardless of quantum.
