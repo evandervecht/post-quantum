@@ -8,9 +8,11 @@ python3 src/pqc_discover.py cloudscan --provider aws|azure [--region R] [--vault
 python3 src/pqc_discover.py pqcheck MODE [--targets T] [--region R] [--profile P] [--services S]
                                          [--jobs N] [--timeout S] [--run-timeout S] [--pqcheck PATH]
                                          [--out F] [--merge]
-python3 src/pqc_discover.py cbom      [--in F] [--out F]
-python3 src/pqc_discover.py register  [--in F] [--out F]
+python3 src/pqc_discover.py cbom      [--in F] [--register R] [--out F]
+python3 src/pqc_discover.py register  [--in F] [--out F] [--fresh]
 ```
+
+`cbom --register` attaches the register's X, Y, tier, owner and priority, joined on ID. `register` updates `--out` if it exists and keeps your columns; `--fresh` overwrites it.
 
 `--out` defaults to `findings.json` for the scans, `cbom.json` for `cbom` and `register.csv` for `register`. `--in` defaults to `findings.json`. Without `--merge` a scan replaces the output file. `scan` has no `--merge` and always replaces it.
 

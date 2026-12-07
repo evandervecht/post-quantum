@@ -6,6 +6,7 @@
 
 | Field | Set by | Meaning |
 |---|---|---|
+| `id` | all | stable key, `pqc-` plus 10 hex digits: a hash of the asset (service and location), not its algorithm or line number, so a migrated asset keeps its ID. Two findings with the same key get `-2`, `-3`. Set when the file is written, kept if already present. |
 | `location` | all | `host:port`, a file path, `path:line`, or a cloud resource id |
 | `service` | all | what it is: `HTTPS`, `SSH`, `Certificate`, `source code`, `Key Vault key`, `Terraform` and so on |
 | `host`, `port`, `open` | scan, pqcheck | the endpoint |
@@ -36,3 +37,21 @@ Added to a finding by the `pqcheck` command:
 `cbom` writes CycloneDX 1.7. Each `cryptographic-asset` has `pqc:quantumVulnerable` (`yes`, `no` or `unknown`), `pqc:category`, `pqc:note`, `pqc:observedAt` and, when known, `pqc:providedBy` and `pqc:pqcheckVerdict` (`location=family/points`). A hybrid key exchange is `no` and a classical certificate on the same host is `yes`: the first protects recorded traffic, the second only matters once a quantum computer can forge an identity live.
 
 Each algorithm also carries `primitive` (a post-quantum key exchange is `kem`, not `key-agree`) and `nistQuantumSecurityLevel`: 1 to 5 when the name carries a parameter set (ML-KEM-768 is 3), `0` for quantum-vulnerable public-key algorithms, and omitted when we can't tell. Each distinct TLS version and SSH gets a `protocol` asset with its cipher suites and a `cryptoRefArray` pointing at the algorithms observed with it.
+
+`bom-ref`s are stable too: `algo-<hash of name>`, `proto-<type>-<version>` and `lib-<hash of name>`, so two CBOMs of the same network diff cleanly. Components also carry `pqc:findingIds`, the IDs of the findings behind them.
+
+With `cbom --register register.csv`, the people's answers for those findings are aggregated onto each component:
+
+| Property | From the register |
+|---|---|
+| `pqc:secrecyYearsMax` | the largest Secrecy yrs (X) |
+| `pqc:migrateYearsMax` | the largest Migrate yrs (Y) |
+| `pqc:tierLowest` | the lowest Tier number |
+| `pqc:priorityHighest` | the first Priority in sort order (`P1` beats `P2`) |
+| `pqc:owners` | every distinct Owner |
+
+## Register
+
+Columns are the [register template](cryptographic-inventory-register.csv)'s, ending with `ID` and `Observed`. The scan owns `Asset / system`, `Algorithm`, `Purpose`, `Quantum-vulnerable?`, `Ports` and `Observed`, and fills `Dependencies` and `Provider` only when blank. Everything else, including `Notes` and `Status`, is yours.
+
+`register` updates an existing file: rows match on `ID` (an older register without IDs matches on the `Asset / system` text and gets IDs), the scan's columns are refreshed, yours are kept, rows the scan didn't see are kept untouched, and new findings are appended. Rows with no ID that no finding matches, such as [survey](../how-to/survey-hardware-and-ot.md) rows, get `pqc-m-` plus a hash of the asset name. `--fresh` overwrites instead.

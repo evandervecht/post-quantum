@@ -25,7 +25,7 @@ python3 src/pqc_discover.py pqcheck cloud-aws --region eu-west-1 --out findings.
 
 ## What you get
 
-Each result keeps pqcheck's family, 0 to 100 score, alarm flag, reasons and suggested actions. They appear in the CBOM as `pqc:pqcheckVerdict` and in the register's **Notes** column. See [Findings format](../reference/findings-format.md#pqcheck-fields).
+Each result keeps pqcheck's family, 0 to 100 score, alarm flag, reasons and suggested actions. They appear in the CBOM as `pqc:pqcheckVerdict` and in the register's **Observed** column. See [Findings format](../reference/findings-format.md#pqcheck-fields).
 
 A score of 60 with `ALARM` usually means a post-quantum handshake on a server that can still be downgraded. The family stays `pq-hybrid`; the alarm says the old protocols need switching off.
 

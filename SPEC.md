@@ -18,7 +18,8 @@ Python 3.9+, one script, plus the pinned pqcheck CLI. Observation only. macOS te
 ## Outputs
 - `findings.json` — one shape for every source (docs/reference/findings-format.md).
 - `cbom.json` — CycloneDX 1.7: one crypto-asset per distinct algorithm (with NIST quantum level) and one protocol asset per TLS version and SSH.
-- `register.csv` — the 20 columns of the register template; the scan fills what it can observe.
+- `register.csv` — the 22 columns of the register template (ending `ID`, `Observed`); the scan fills what it can observe. Re-running updates the file and keeps the people's columns.
+- Stable finding `id` (hash of the asset) shared by findings, register and CBOM; `cbom --register` attaches X, Y, tier, owner and priority to components.
 
 ## Surveys
 - Hardware and OT questionnaire and CSV template (docs/how-to/survey-hardware-and-ot.md); rows share the register's columns.
@@ -31,4 +32,5 @@ Python 3.9+, one script, plus the pinned pqcheck CLI. Observation only. macOS te
 
 ## Next
 - Tests for the scan, certscan and codescan passes.
+- Mark register rows whose asset has stopped appearing in scans.
 - Decide whether `pqcheck probe` replaces our own `scan`.

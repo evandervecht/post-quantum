@@ -106,7 +106,7 @@ them into one `findings.json`), then produce the CBOM and register from that fil
 
    Modes: probe, ssh, certs, terraform, deps, cloud-aws, workstation, server. Each finding keeps
    pqcheck's verdict (`pq_family`, `pq_points`, `pq_alarm`, reasons, actions) and flows into the CBOM
-   (`pqc:pqcheckVerdict`) and register (Notes). Binary lookup: `--pqcheck`, `$PQCHECK`, `bin/`, PATH.
+   (`pqc:pqcheckVerdict`) and register (Observed). Binary lookup: `--pqcheck`, `$PQCHECK`, `bin/`, PATH.
    Same authorization rules apply: `probe` and `cloud-aws` touch other systems with your credentials.
    Pinned commit lives in `install.sh`; review the upstream diff before bumping it.
 
@@ -126,10 +126,17 @@ them into one `findings.json`), then produce the CBOM and register from that fil
    python3 src/pqc_discover.py register --in findings.json --out register.csv
    ```
 
-   Columns match the CBOM register sheet exactly (Asset / system, Algorithm, Purpose,
-   Quantum-vulnerable?, Secrecy yrs (X), Migrate yrs (Y), Agility, Dependencies, Owner,
-   Priority, Status, Notes). The human fills X, Y, Agility, Owner and Priority; the scan fills
-   what it can observe. Import this CSV into the register sheet, or paste its rows in.
+   Columns match the CBOM register sheet, plus `ID` and `Observed` at the end. The human fills
+   Tier, X, Y, Agility, Owner, Priority, Status and Notes; the scan fills Asset, Algorithm,
+   Purpose, Quantum-vulnerable?, Ports and Observed. Every finding has a stable `id` (hash of the
+   asset, not its algorithm or line), written to findings.json, the register and the CBOM.
+   **Re-running `register` on an existing file updates it** (matching on ID) and keeps the
+   human columns; rows the scan didn't see are kept; `--fresh` overwrites instead.
+   Pass the filled register to the CBOM to attach X, Y, tier, owner and priority to it:
+
+   ```
+   python3 src/pqc_discover.py cbom --in findings.json --register register.csv --out cbom.json
+   ```
 
 ## How to classify
 

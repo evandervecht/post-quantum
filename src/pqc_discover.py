@@ -4,7 +4,7 @@
 Subcommands:
   scan      probe hosts/ports; collect TLS/certificate/SSH crypto facts -> findings.json
   cbom      convert findings.json -> CycloneDX 1.7 CBOM (cbom.json)
-  register  convert findings.json -> register.csv (matches the CBOM register sheet)
+  register  findings.json -> register.csv; updates an existing file, keeping your answers
   pqcheck   run the pqcheck binary (PQ group probes, downgrade tests, SSH KEXINIT, STARTTLS,
             lockfile deps, Terraform, AWS) and import its verdicts into findings.json
 
@@ -15,6 +15,7 @@ import argparse
 import concurrent.futures
 import csv
 import datetime
+import hashlib
 import ipaddress
 import json
 import os
@@ -243,10 +244,51 @@ def cmd_scan(args):
     vuln = sum(1 for r in findings
                if (r.get("classification") or {}).get("quantum_vulnerable") == "Yes"
                or classify_algorithm(r.get("key_exchange", ""))["quantum_vulnerable"] == "Yes")
+    assign_ids(findings)
     with open(args.out, "w") as fh:
         json.dump({"generated": now(), "findings": findings}, fh, indent=2)
     print("[+] %d open service(s), %d quantum-vulnerable -> %s"
           % (len(findings), vuln, args.out), file=sys.stderr)
+
+
+def _h(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:10]
+
+
+def finding_key(rec):
+    """What makes a finding 'the same one' across runs: the asset, not its current algorithm
+    or line number, so migrating an asset keeps its identity and its register row."""
+    loc = rec.get("location") or "%s:%s" % (rec.get("host"), rec.get("port"))
+    svc = (rec.get("service") or "").lower()
+    if svc == "source code":
+        path = re.sub(r":\d+$", "", loc)
+        return "|".join(("code", path, rec.get("key_algorithm") or ""))
+    if svc == "terraform":
+        m = re.match(r"^(.*?):\d+ (.*)$", loc)  # "main.tf:12 aws_lb_listener.web"
+        if m:
+            return "|".join(("terraform", m.group(1), m.group(2)))
+    return "|".join((svc, loc))
+
+
+def assign_ids(findings):
+    """Give every finding a stable `id` (kept if already set; suffixed if two share a key)."""
+    used = {f["id"] for f in findings if f.get("id")}
+    for rec in findings:
+        if rec.get("id"):
+            continue
+        base = "pqc-" + _h(finding_key(rec))
+        fid, n = base, 1
+        while fid in used:
+            n += 1
+            fid = "%s-%d" % (base, n)
+        rec["id"] = fid
+        used.add(fid)
+    return findings
+
+
+def manual_id(asset):
+    """ID for a register row nobody scanned (survey rows, hand-added assets)."""
+    return "pqc-m-" + _h("manual|" + asset.strip().lower())
 
 
 def algos_in(rec):
@@ -298,8 +340,45 @@ def protocol_of(rec):
     return None
 
 
+def _num(v):
+    try:
+        return float(str(v).strip())
+    except ValueError:
+        return None
+
+
+def register_by_id(path):
+    """Register rows keyed by ID, for joining the people's answers onto the CBOM."""
+    with open(path, newline="") as fh:
+        return {r["ID"]: r for r in csv.DictReader(fh) if r.get("ID")}
+
+
+def human_props(rows):
+    """Aggregate people's register answers for the findings behind one CBOM component."""
+    xs = [n for n in (_num(r.get("Secrecy yrs (X)")) for r in rows) if n is not None]
+    ys = [n for n in (_num(r.get("Migrate yrs (Y)")) for r in rows) if n is not None]
+    tiers = [n for n in (_num(r.get("Tier")) for r in rows) if n is not None]
+    prios = sorted({r["Priority"].strip() for r in rows if (r.get("Priority") or "").strip()})
+    owners = sorted({r["Owner"].strip() for r in rows if (r.get("Owner") or "").strip()})
+    out = []
+    fmt = lambda n: ("%g" % n)
+    if xs:
+        out.append(("pqc:secrecyYearsMax", fmt(max(xs))))
+    if ys:
+        out.append(("pqc:migrateYearsMax", fmt(max(ys))))
+    if tiers:
+        out.append(("pqc:tierLowest", fmt(min(tiers))))
+    if prios:
+        out.append(("pqc:priorityHighest", prios[0]))
+    if owners:
+        out.append(("pqc:owners", ", ".join(owners)))
+    return [{"name": n, "value": v} for n, v in out]
+
+
 def cmd_cbom(args):
     data = json.load(open(args.inp))
+    assign_ids(data["findings"])
+    reg = register_by_id(args.register) if getattr(args, "register", None) else {}
     agg = {}
     for rec in data["findings"]:
         loc = rec.get("location") or "%s:%s" % (rec.get("host"), rec.get("port"))
@@ -307,22 +386,23 @@ def cmd_cbom(args):
                 if l and l != "unknown"]
         for name, prim in algos_in(rec):
             e = agg.setdefault(name, {"primitive": prim, "locations": set(), "libs": set(),
-                                      "pq": set()})
+                                      "pq": set(), "ids": set()})
             e["locations"].add(loc)
+            e["ids"].add(rec["id"])
             if rec.get("pq_family"):
                 e["pq"].add("%s=%s/%s" % (loc, rec["pq_family"], rec.get("pq_points")))
             for l in libs:
                 e["libs"].add(l)
     # SBOM component per library, so the CBOM says who provides each algorithm
     all_libs = sorted({l for e in agg.values() for l in e["libs"]})
-    lib_ref = {l: str(uuid.uuid4()) for l in all_libs}
+    lib_ref = {l: "lib-" + _h(l) for l in all_libs}
     comps = [{"type": "library", "bom-ref": lib_ref[l], "name": l} for l in all_libs]
     deps = []
     algo_ref = {}
     for name in sorted(agg):
         info = agg[name]
         cl = classify_algorithm(name)
-        ref = str(uuid.uuid4())
+        ref = "algo-" + _h(name)
         algo_props = {"primitive": crypto_primitive(name, info["primitive"]),
                       "cryptoFunctions": ["unknown"]}
         lvl = nist_quantum_level(name)
@@ -334,6 +414,8 @@ def cmd_cbom(args):
             {"name": "pqc:note", "value": cl["note"]},
             {"name": "pqc:observedAt", "value": ", ".join(sorted(info["locations"]))},
         ]
+        props.append({"name": "pqc:findingIds", "value": ", ".join(sorted(info["ids"]))})
+        props += human_props([reg[i] for i in sorted(info["ids"]) if i in reg])
         if info["pq"]:
             props.append({"name": "pqc:pqcheckVerdict", "value": ", ".join(sorted(info["pq"]))})
         if info["libs"]:
@@ -353,7 +435,8 @@ def cmd_cbom(args):
         key = protocol_of(rec)
         if not key:
             continue
-        e = protos.setdefault(key, {"suites": set(), "refs": set(), "at": set()})
+        e = protos.setdefault(key, {"suites": set(), "refs": set(), "at": set(), "ids": set()})
+        e["ids"].add(rec["id"])
         e["at"].add(rec.get("location") or "%s:%s" % (rec.get("host"), rec.get("port")))
         if rec.get("cipher"):
             e["suites"].add(rec["cipher"])
@@ -368,11 +451,15 @@ def cmd_cbom(args):
             pprops["cipherSuites"] = [{"name": n} for n in sorted(e["suites"])]
         if e["refs"]:
             pprops["cryptoRefArray"] = sorted(e["refs"])
-        comps.append({"type": "cryptographic-asset", "bom-ref": str(uuid.uuid4()),
+        comps.append({"type": "cryptographic-asset",
+                      "bom-ref": "proto-%s-%s" % (ptype, ver or "any"),
                       "name": ptype.upper() + (" " + ver if ver else ""),
                       "cryptoProperties": {"assetType": "protocol", "protocolProperties": pprops},
                       "properties": [{"name": "pqc:observedAt",
-                                      "value": ", ".join(sorted(e["at"]))}]})
+                                      "value": ", ".join(sorted(e["at"]))},
+                                     {"name": "pqc:findingIds",
+                                      "value": ", ".join(sorted(e["ids"]))}]
+                      + human_props([reg[i] for i in sorted(e["ids"]) if i in reg])})
     bom = {
         "bomFormat": "CycloneDX", "specVersion": "1.7",
         "serialNumber": "urn:uuid:" + str(uuid.uuid4()), "version": 1,
@@ -463,7 +550,7 @@ def merge_or_write(args, findings, label):
             existing = json.load(open(args.out)).get("findings", [])
         except Exception:
             existing = []
-    combined = existing + findings
+    combined = assign_ids(existing + findings)
     with open(args.out, "w") as fh:
         json.dump({"generated": now(), "findings": combined}, fh, indent=2)
     print("[+] %d %s finding(s) (%d total) -> %s"
@@ -813,13 +900,18 @@ REGISTER_COLUMNS = ["Asset / system", "Algorithm", "Purpose", "Quantum-vulnerabl
                     "Tier", "Hardware-rooted?", "Secrecy yrs (X)", "Migrate yrs (Y)",
                     "Agility", "Dependencies", "Provider", "Owner", "Priority",
                     "Status", "Notes", "Control", "Compute", "Internet-facing?",
-                    "Ports", "Monitored where"]
+                    "Ports", "Monitored where", "ID", "Observed"]
+# Refreshed from the scan on every run; everything else belongs to the people.
+OBSERVED_COLUMNS = ("Asset / system", "Algorithm", "Purpose", "Quantum-vulnerable?", "Ports",
+                    "Observed")
+FILL_IF_BLANK = ("Dependencies", "Provider")
 
 
-def cmd_register(args):
-    data = json.load(open(args.inp))
+def register_rows(findings):
+    """One register row per finding: what the scan observed, human columns left empty."""
+    assign_ids(findings)
     rows = []
-    for rec in data["findings"]:
+    for rec in findings:
         loc = rec.get("location") or "%s:%s" % (rec.get("host"), rec.get("port"))
         alg = rec.get("key_algorithm")
         if not alg and rec.get("ssh_banner"):
@@ -847,26 +939,71 @@ def cmd_register(args):
         dep = rec.get("library", "")
         if dep == "unknown":
             dep = ""
-        rows.append({
+        row = dict.fromkeys(REGISTER_COLUMNS, "")
+        row.update({
             "Asset / system": "%s (%s)" % (loc, rec.get("service", "")),
-            "Algorithm": algo_cell,
-            "Purpose": rec.get("service", ""),
-            "Quantum-vulnerable?": qv,
-            "Tier": "", "Hardware-rooted?": "",
-            "Secrecy yrs (X)": "", "Migrate yrs (Y)": "", "Agility": "",
-            "Dependencies": dep, "Provider": rec.get("provider", ""),
-            "Owner": "", "Priority": "",
-            "Status": "Not started",
-            "Notes": "; ".join(notes),
-            "Control": "", "Compute": "", "Internet-facing?": "",
+            "Algorithm": algo_cell, "Purpose": rec.get("service", ""),
+            "Quantum-vulnerable?": qv, "Dependencies": dep, "Provider": rec.get("provider", ""),
+            "Status": "Not started", "Observed": "; ".join(notes), "ID": rec["id"],
             "Ports": str(rec.get("port", "")) if rec.get("port") else "",
-            "Monitored where": "",
         })
+        rows.append(row)
+    return rows
+
+
+def merge_register(existing, fresh):
+    """Update `existing` register rows from `fresh` scan rows, keeping the people's answers.
+
+    Rows match on ID; a row from before IDs existed matches on its Asset / system text. Rows the
+    scan did not see (surveyed devices, hand-added assets, retired assets) are kept untouched.
+    Returns (rows, stats)."""
+    by_id = {r["ID"]: r for r in fresh}
+    by_asset = {r["Asset / system"]: r for r in fresh}
+    out, seen = [], set()
+    stats = {"new": 0, "updated": 0, "kept": 0, "backfilled": 0}
+    for old in existing:
+        row = dict.fromkeys(REGISTER_COLUMNS, "")
+        row.update({k: v for k, v in old.items() if k in row and v is not None})
+        match = by_id.get(row["ID"]) if row["ID"] else None
+        if match is None and not row["ID"]:
+            match = by_asset.get(row["Asset / system"])
+            row["ID"] = match["ID"] if match else manual_id(row["Asset / system"])
+            stats["backfilled"] += 1
+        if match is not None:
+            for col in OBSERVED_COLUMNS:
+                row[col] = match[col]
+            for col in FILL_IF_BLANK:
+                row[col] = row[col] or match[col]
+            seen.add(match["ID"])
+            stats["updated"] += 1
+        else:
+            stats["kept"] += 1
+        out.append(row)
+    for r in fresh:
+        if r["ID"] not in seen:
+            out.append(dict(r))
+            stats["new"] += 1
+    return out, stats
+
+
+def cmd_register(args):
+    data = json.load(open(args.inp))
+    fresh = register_rows(data["findings"])
+    rows, stats = fresh, None
+    if os.path.exists(args.out) and not args.fresh:
+        with open(args.out, newline="") as fh:
+            existing = list(csv.DictReader(fh))
+        rows, stats = merge_register(existing, fresh)
     with open(args.out, "w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=REGISTER_COLUMNS)
         writer.writeheader()
         writer.writerows(rows)
-    print("[+] %d register row(s) -> %s" % (len(rows), args.out), file=sys.stderr)
+    if stats:
+        print("[+] %d register row(s) -> %s (updated %d, new %d, kept %d not seen this run, "
+              "%d got an ID)" % (len(rows), args.out, stats["updated"], stats["new"],
+                                 stats["kept"], stats["backfilled"]), file=sys.stderr)
+    else:
+        print("[+] %d register row(s) -> %s" % (len(rows), args.out), file=sys.stderr)
 
 
 def main():
@@ -921,11 +1058,15 @@ def main():
     c = sub.add_parser("cbom", help="findings.json -> CycloneDX CBOM")
     c.add_argument("--in", dest="inp", default="findings.json")
     c.add_argument("--out", default="cbom.json")
+    c.add_argument("--register", help="register.csv: attach its X, Y, tier, owner and priority "
+                   "to the matching components, joined on ID")
     c.set_defaults(func=cmd_cbom)
 
     r = sub.add_parser("register", help="findings.json -> register.csv")
     r.add_argument("--in", dest="inp", default="findings.json")
     r.add_argument("--out", default="register.csv")
+    r.add_argument("--fresh", action="store_true",
+                   help="overwrite --out instead of updating it (drops your filled-in columns)")
     r.set_defaults(func=cmd_register)
 
     args = parser.parse_args()

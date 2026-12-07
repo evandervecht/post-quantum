@@ -66,7 +66,8 @@
         "category": "public-key",
         "quantum_vulnerable": "Yes",
         "note": "breakable by Shor's algorithm on a large quantum computer"
-      }
+      },
+      "id": "pqc-6d35c511c7"
     },
     {
       "location": "github.com:22",
@@ -141,7 +142,8 @@
         "category": "public-key",
         "quantum_vulnerable": "Yes",
         "note": "breakable by Shor's algorithm on a large quantum computer"
-      }
+      },
+      "id": "pqc-3a04af0172"
     },
     {
       "location": "main.tf:1 aws_lb_listener.web",
@@ -163,7 +165,8 @@
         "category": "public-key",
         "quantum_vulnerable": "Yes",
         "note": "pqcheck family old"
-      }
+      },
+      "id": "pqc-279ea44eee"
     }
   ]
 }
