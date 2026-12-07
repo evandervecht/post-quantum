@@ -24,8 +24,8 @@
   <a href="docs/reference/findings-format.md">
     <img alt="Outputs CycloneDX CBOM 1.7" src="https://img.shields.io/badge/outputs-CycloneDX%20CBOM%201.7-1F6FEB?style=for-the-badge">
   </a>
-  <a href="docs/reference/nbom-spec.md">
-    <img alt="NBOM draft" src="https://img.shields.io/badge/spec-NBOM%20draft-673AB7?style=for-the-badge">
+  <a href="docs/reference/network-profile.md">
+    <img alt="NBOM network profile" src="https://img.shields.io/badge/profile-NBOM%20(network)-673AB7?style=for-the-badge">
   </a>
 </p>
 <p align="center">
@@ -118,16 +118,19 @@ $ python3 src/pqc_discover.py register --in findings.json --out register.csv
   | Boardroom video codec (Floor 4) | SIP-over-TLS; DTLS-SRTP (ECDH) | 1 | 10 + 3 | Low | Facilities | P1 | Vendor asked |
   | Lobby signage screen | TLS to content service | 3 | 0 + 1 | High | Facilities | P4 | Accepted |
 
-- **Plans the rest:** the design plan (13 compound risks, scenarios and disaster recovery, in the linked live doc), a draft [NBOM spec](docs/reference/nbom-spec.md) and an [audit/attestation scaffold](docs/reference/audit/README.md), each with a worked example.
+- **Plans the rest:** the design plan (13 compound risks, scenarios and disaster recovery, in the linked live doc), a small [network profile of the CBOM](docs/reference/network-profile.md) (NBOM) and an [audit/attestation scaffold](docs/reference/audit/README.md), each with a worked example.
 
-  An NBOM service ([`examples/nbom-service.json`](examples/nbom-service.json)): the network layer described as CycloneDX, with the data's secrecy lifetime (Mosca's X) and a link to the crypto it uses:
+  A network link as a CBOM asset ([`examples/network-profile.json`](examples/network-profile.json), validates against CycloneDX 1.7). Only links that carry cryptography are modelled; subnets, interfaces and ACLs stay in NetBox or your IaC. This tunnel has a hybrid ML-KEM exchange next to ECDH, so it holds as long as either does:
 
   ```json
-  { "services": [{ "name": "Customer API", "endpoints": ["https://api.example.com"],
-      "properties": [
-        { "name": "nbom:kind", "value": "service" },
-        { "name": "nbom:secrecyLifetimeYears", "value": "3" },
-        { "name": "nbom:cryptoRef", "value": "crypto-rsa2048-ecdhe" } ] }] }
+  { "type": "cryptographic-asset", "bom-ref": "proto-ipsec-dc", "name": "IPsec tunnel dc-a to dc-b",
+    "cryptoProperties": { "assetType": "protocol",
+      "protocolProperties": { "type": "ipsec",
+        "cryptoRefArray": ["algo-ikev2-mlkem768", "algo-ecdh-p256"] } },
+    "properties": [
+      { "name": "nbom:layer", "value": "internet" },
+      { "name": "nbom:exposure", "value": "internal" },
+      { "name": "nbom:secrecyLifetimeYears", "value": "10" } ] }
   ```
 
   An audit attestation ([`examples/attestation.cdxa.json`](examples/attestation.cdxa.json), fictional): a claim cites the CBOM and register as evidence, and an assessor scores how well a control is met:
@@ -183,7 +186,7 @@ The same steps are available to Claude Code as the `pqc-discovery` skill in [`.c
 | github.com:22 (SSH) | ssh-ed25519 | Yes | 1 + 0.5 | High | Dev tooling | P3 |
 | main.tf:1 aws_lb_listener.web (Terraform) | old | Yes | 7 + 1 | Medium | Cloud team | P1 |
 
-Also there: the [CBOM](examples/cbom.json), the [hardware and OT survey](examples/hardware-ot-survey.csv), an [NBOM service](examples/nbom-service.json) and a worked [audit attestation](examples/attestation.cdxa.json) that cites the CBOM and register as evidence.
+Also there: the [CBOM](examples/cbom.json), the [hardware and OT survey](examples/hardware-ot-survey.csv), a [network profile](examples/network-profile.json) and a worked [audit attestation](examples/attestation.cdxa.json) that cites the CBOM and register as evidence.
 
 ## Inventory example: the register and the CBOM together
 
@@ -215,7 +218,7 @@ The docs follow [Diátaxis](https://diataxis.fr/); start at [docs/README.md](doc
 
 - **Tutorial:** [Getting started](docs/tutorials/getting-started.md)
 - **How-to:** [Scan a network](docs/how-to/scan-a-network.md) · [Import pqcheck results](docs/how-to/import-pqcheck-results.md) · [Build a CBOM and register](docs/how-to/build-a-cbom-and-register.md) · [Survey hardware and OT](docs/how-to/survey-hardware-and-ot.md) · [Ask your cloud provider](docs/how-to/ask-your-cloud-provider.md)
-- **Reference:** [CLI](docs/reference/cli.md) · [Findings format](docs/reference/findings-format.md) · [Algorithm map](docs/reference/algorithm-map.md) · [NBOM spec](docs/reference/nbom-spec.md) · [Audit scaffold](docs/reference/audit/README.md) · [Stability](docs/reference/stability.md)
+- **Reference:** [CLI](docs/reference/cli.md) · [Findings format](docs/reference/findings-format.md) · [Algorithm map](docs/reference/algorithm-map.md) · [Network profile](docs/reference/network-profile.md) · [Audit scaffold](docs/reference/audit/README.md) · [Stability](docs/reference/stability.md)
 - **Explanation:** [How PQC Discovery works](docs/explanation/how-pqc-discovery-works.md) · [Design plan](docs/explanation/design-plan.md) · [Target surface and OT](docs/explanation/target-surface-and-ot.md) · [Interactive dashboards](https://evandervecht.github.io/post-quantum/)
 
 ## Roadmap
@@ -228,7 +231,7 @@ Scope per version is in [SPEC.md](SPEC.md).
 
 **Maybe later**, still being thought through:
 
-- **NBOM generation:** emit the draft Network BOM from scan results, not only specify it.
+- **Network profile importers:** fill `nbom:exposure` from scans, and read tunnels and BGP sessions from IaC or device configs. Today the profile is written by hand.
 - **An interactive `survey` command:** ask the hardware and OT questions in the terminal and write the rows for you. Today it's a [questionnaire and CSV template](docs/how-to/survey-hardware-and-ot.md) you fill in by hand.
 
 **Not planned.** PQC Discovery is about knowing where the cryptography is, not about breaking or changing it.

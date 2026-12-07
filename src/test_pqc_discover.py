@@ -215,6 +215,44 @@ class CbomJoin(unittest.TestCase):
                          ("3", "1", "Web platform", "P2"))
 
 
+class NetworkProfile(unittest.TestCase):
+    """The example's nbom: properties obey the profile schema (stdlib check of its if/then rules)."""
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+
+    def test_example_properties_match_the_schema(self):
+        schema = json.load(open(os.path.join(self.root, "docs/reference/network-profile.schema.json")))
+        doc = json.load(open(os.path.join(self.root, "examples/network-profile.json")))
+        enums, names = {}, set()
+        for rule in schema["items"]["allOf"]:
+            cond = rule["if"]["properties"]["name"]
+            then = rule["then"]["properties"]
+            if "const" in cond and "enum" in then["value"]:
+                enums[cond["const"]] = then["value"]["enum"]
+            if "pattern" in cond:
+                names = set(then["name"]["enum"])
+        checked = 0
+        for item in doc["components"] + doc["services"]:
+            for prop in item.get("properties", []):
+                if not prop["name"].startswith("nbom:"):
+                    continue
+                checked += 1
+                self.assertIn(prop["name"], names)
+                if prop["name"] in enums:
+                    self.assertIn(prop["value"], enums[prop["name"]], prop)
+        self.assertGreater(checked, 10)
+
+    def test_links_point_at_algorithms_that_exist(self):
+        doc = json.load(open(os.path.join(self.root, "examples/network-profile.json")))
+        refs = {c["bom-ref"] for c in doc["components"]}
+        for c in doc["components"]:
+            for r in c["cryptoProperties"].get("protocolProperties", {}).get("cryptoRefArray", []):
+                self.assertIn(r, refs)
+        for dep in doc["dependencies"]:
+            self.assertIn(dep["ref"], {s["bom-ref"] for s in doc["services"]})
+            for r in dep["dependsOn"]:
+                self.assertIn(r, refs)
+
+
 class Classify(unittest.TestCase):
     def test_families(self):
         self.assertEqual(pd.classify_algorithm("ML-DSA-65")["quantum_vulnerable"], "No")

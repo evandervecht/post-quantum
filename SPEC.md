@@ -25,7 +25,7 @@ Python 3.9+, one script, plus the pinned pqcheck CLI. Observation only. macOS te
 - Hardware and OT questionnaire and CSV template (docs/how-to/survey-hardware-and-ot.md); rows share the register's columns.
 
 ## Documents
-- Design plan, target surface, NBOM draft spec and schema, audit/attestation scaffold, dashboards.
+- Design plan, target surface, network profile (NBOM) draft and schema, audit/attestation scaffold, dashboards.
 
 ## Not in scope
 - Attacking or weakening anything; key and certificate generation; re-implementing pqcheck's probes.
@@ -33,4 +33,5 @@ Python 3.9+, one script, plus the pinned pqcheck CLI. Observation only. macOS te
 ## Next
 - Tests for the scan, certscan and codescan passes.
 - Mark register rows whose asset has stopped appearing in scans.
+- Importers for the network profile: `nbom:exposure` from scans, tunnels and BGP sessions from IaC.
 - Decide whether `pqcheck probe` replaces our own `scan`.

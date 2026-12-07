@@ -19,7 +19,7 @@ python3 ../src/pqc_discover.py cbom --in findings.json --register register-fille
 | [`register.csv`](register.csv) | The register as the scan leaves it: observed columns and `ID` filled, the rest empty. | the tool |
 | [`register-filled.csv`](register-filled.csv) | The same rows after a person added tier, secrecy years (X), migration years (Y), agility, owner, priority and status. **The values are made up for illustration.** | the tool + a person |
 | [`hardware-ot-survey.csv`](hardware-ot-survey.csv) | Two devices from the [hardware and OT survey](../docs/how-to/survey-hardware-and-ot.md), filled in. **Made-up values.** | a person |
-| [`nbom-service.json`](nbom-service.json) | A service in the draft [NBOM spec](../docs/reference/nbom-spec.md), as CycloneDX 1.7. Validates. | hand-written |
+| [`network-profile.json`](network-profile.json) | One service and four links (TLS, IPsec with hybrid ML-KEM, BGP with TCP-AO, RPKI) in the [network profile](../docs/reference/network-profile.md), as CycloneDX 1.7. Validates. | hand-written |
 | [`attestation.cdxa.json`](attestation.cdxa.json) | The [audit scaffold](../docs/reference/audit/README.md) filled in: a control, claims, evidence that points at the files above, an attestation and an affirmation. **Fictional organisations and scores.** Validates. | hand-written |
 
 The 13-risk register and the scenario and disaster-recovery write-ups are not in this repo: they live in the live document linked from the [design plan](../docs/explanation/design-plan.md).

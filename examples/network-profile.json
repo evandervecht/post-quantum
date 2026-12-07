@@ -1,0 +1,285 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "Example network (illustrative)"
+    }
+  },
+  "services": [
+    {
+      "bom-ref": "svc-customer-api",
+      "name": "Customer API",
+      "endpoints": [
+        "https://api.example.com"
+      ],
+      "authenticated": true,
+      "data": [
+        {
+          "flow": "bi-directional",
+          "classification": "PII"
+        }
+      ],
+      "properties": [
+        {
+          "name": "nbom:exposure",
+          "value": "internet"
+        },
+        {
+          "name": "nbom:secrecyLifetimeYears",
+          "value": "3"
+        },
+        {
+          "name": "nbom:controlBoundary",
+          "value": "config"
+        },
+        {
+          "name": "nbom:observedBy",
+          "value": "scan"
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-x25519mlkem768",
+      "name": "X25519MLKEM768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "cryptoFunctions": [
+            "unknown"
+          ],
+          "nistQuantumSecurityLevel": 3
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-rsa-2048",
+      "name": "RSA-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "unknown"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-ikev2-mlkem768",
+      "name": "ML-KEM-768 (IKEv2 additional key exchange)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "cryptoFunctions": [
+            "unknown"
+          ],
+          "nistQuantumSecurityLevel": 3
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-ecdh-p256",
+      "name": "ECDH P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "cryptoFunctions": [
+            "unknown"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algo-aes128-cmac",
+      "name": "AES-128-CMAC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "cryptoFunctions": [
+            "unknown"
+          ],
+          "nistQuantumSecurityLevel": 1
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "proto-tls-1.3",
+      "name": "TLS 1.3 on the Customer API",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cryptoRefArray": [
+            "algo-x25519mlkem768",
+            "algo-rsa-2048"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "nbom:layer",
+          "value": "transport"
+        },
+        {
+          "name": "nbom:exposure",
+          "value": "internet"
+        },
+        {
+          "name": "nbom:controlBoundary",
+          "value": "config"
+        },
+        {
+          "name": "nbom:secrecyLifetimeYears",
+          "value": "3"
+        },
+        {
+          "name": "nbom:observedBy",
+          "value": "scan"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "proto-ipsec-dc",
+      "name": "IPsec tunnel dc-a to dc-b",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ipsec",
+          "cryptoRefArray": [
+            "algo-ikev2-mlkem768",
+            "algo-ecdh-p256"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "nbom:layer",
+          "value": "internet"
+        },
+        {
+          "name": "nbom:peers",
+          "value": "dc-a, dc-b"
+        },
+        {
+          "name": "nbom:exposure",
+          "value": "internal"
+        },
+        {
+          "name": "nbom:controlBoundary",
+          "value": "self"
+        },
+        {
+          "name": "nbom:secrecyLifetimeYears",
+          "value": "10"
+        },
+        {
+          "name": "nbom:observedBy",
+          "value": "iac"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "proto-bgp-edge",
+      "name": "BGP session edge-1 to carrier (TCP-AO)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "other",
+          "cryptoRefArray": [
+            "algo-aes128-cmac"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "nbom:layer",
+          "value": "transport"
+        },
+        {
+          "name": "nbom:sessionProtection",
+          "value": "tcp-ao"
+        },
+        {
+          "name": "nbom:exposure",
+          "value": "internet"
+        },
+        {
+          "name": "nbom:controlBoundary",
+          "value": "self"
+        },
+        {
+          "name": "nbom:observedBy",
+          "value": "design"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "proto-rpki",
+      "name": "RPKI route origin validation",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "other",
+          "cryptoRefArray": [
+            "algo-rsa-2048"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "nbom:layer",
+          "value": "internet"
+        },
+        {
+          "name": "nbom:authenticityOnly",
+          "value": "true"
+        },
+        {
+          "name": "nbom:exposure",
+          "value": "internet"
+        },
+        {
+          "name": "nbom:controlBoundary",
+          "value": "provider"
+        },
+        {
+          "name": "nbom:secrecyLifetimeYears",
+          "value": "0"
+        },
+        {
+          "name": "nbom:observedBy",
+          "value": "design"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "svc-customer-api",
+      "dependsOn": [
+        "proto-tls-1.3"
+      ]
+    }
+  ]
+}
