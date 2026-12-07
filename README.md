@@ -185,6 +185,30 @@ The same steps are available to Claude Code as the `pqc-discovery` skill in [`.c
 
 Also there: the [CBOM](examples/cbom.json), the [hardware and OT survey](examples/hardware-ot-survey.csv), an [NBOM service](examples/nbom-service.json) and a worked [audit attestation](examples/attestation.cdxa.json) that cites the CBOM and register as evidence.
 
+## Inventory example: the register and the CBOM together
+
+Both come from [`examples/`](examples/) and are joined by the finding `ID`. The register has one row per asset and holds the people's answers. The CBOM has one component per algorithm or protocol and carries those answers up as the largest X and Y, the top priority and the owners of the findings behind it. The people's values are made up.
+
+**Register** ([`register-filled.csv`](examples/register-filled.csv))
+
+| ID | Asset | Algorithm | Quantum-vulnerable? | Tier | X + Y (yrs) | Agility | Owner | Priority | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| `pqc-6d35c511c7` | cloudflare.com:443 (TLS) | ECDSA 256 | Yes | 1 | 3 + 1 | High | Web platform | P2 | In progress |
+| `pqc-3a04af0172` | github.com:22 (SSH) | ssh-ed25519 | Yes | 2 | 1 + 0.5 | High | Dev tooling | P3 | Waiting on vendor |
+| `pqc-279ea44eee` | main.tf:1 aws_lb_listener.web (Terraform) | old | Yes | 1 | 7 + 1 | Medium | Cloud team | P1 | Not started |
+
+**CBOM** ([`cbom.json`](examples/cbom.json), built with `--register`)
+
+| Component | Type | Primitive / protocol | NIST quantum level | Vulnerable? | Finding IDs | X max | Y max | Priority | Owners |
+|---|---|---|---|---|---|---|---|---|---|
+| ECDSA | algorithm | pke | 0 | yes | `pqc-6d35c511c7` | 3 | 1 | P2 | Web platform |
+| ECDSA-SHA256 | algorithm | signature | 0 | yes | `pqc-6d35c511c7` | 3 | 1 | P2 | Web platform |
+| X25519MLKEM768 | algorithm | kem | 3 | no | `pqc-6d35c511c7` | 3 | 1 | P2 | Web platform |
+| mlkem768x25519-sha256 | algorithm | kem | 3 | no | `pqc-3a04af0172` | 1 | 0.5 | P3 | Dev tooling |
+| ssh-ed25519 | algorithm | pke | 0 | yes | `pqc-3a04af0172` | 1 | 0.5 | P3 | Dev tooling |
+| SSH | protocol | ssh |  |  | `pqc-3a04af0172` | 1 | 0.5 | P3 | Dev tooling |
+| TLS 1.3 | protocol | tls 1.3 |  |  | `pqc-6d35c511c7` | 3 | 1 | P2 | Web platform |
+
 ## Documentation
 
 The docs follow [Diátaxis](https://diataxis.fr/); start at [docs/README.md](docs/README.md).

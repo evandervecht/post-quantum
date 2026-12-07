@@ -1,0 +1,10 @@
+title = "PQC Discovery gitleaks config"
+
+[extend]
+useDefault = true
+
+# Scan output records "key_exchange": "mlkem768x25519-sha256", which generic-api-key mistakes for a key.
+[[allowlists]]
+description = "example scan output: algorithm names under a key_exchange field"
+targetRules = ["generic-api-key"]
+paths = ['''^examples/(findings|cbom)\.json$''']
