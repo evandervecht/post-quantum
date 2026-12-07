@@ -1,0 +1,213 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NBOM network profile: the nbom: properties of a CycloneDX component or service",
+  "description": "Validates the `properties` array of a CycloneDX 1.7 component or service. Properties outside the nbom: namespace are ignored; unknown nbom: names are rejected.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "name",
+      "value"
+    ],
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "value": {
+        "type": "string"
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "name": {
+              "const": "nbom:layer"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "then": {
+          "properties": {
+            "value": {
+              "enum": [
+                "link",
+                "internet",
+                "transport",
+                "application"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "name": {
+              "const": "nbom:exposure"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "then": {
+          "properties": {
+            "value": {
+              "enum": [
+                "internet",
+                "partner",
+                "internal",
+                "isolated"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "name": {
+              "const": "nbom:controlBoundary"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "then": {
+          "properties": {
+            "value": {
+              "enum": [
+                "self",
+                "config",
+                "provider",
+                "hardware"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "name": {
+              "const": "nbom:sessionProtection"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "then": {
+          "properties": {
+            "value": {
+              "enum": [
+                "none",
+                "md5",
+                "tcp-ao",
+                "ipsec",
+                "tls"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "name": {
+              "const": "nbom:authenticityOnly"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "then": {
+          "properties": {
+            "value": {
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "name": {
+              "const": "nbom:observedBy"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "then": {
+          "properties": {
+            "value": {
+              "enum": [
+                "scan",
+                "iac",
+                "design",
+                "manual"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "name": {
+              "const": "nbom:secrecyLifetimeYears"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "then": {
+          "properties": {
+            "value": {
+              "pattern": "^[0-9]+(\\.[0-9]+)?$"
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "name": {
+              "pattern": "^nbom:"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "then": {
+          "properties": {
+            "name": {
+              "enum": [
+                "nbom:layer",
+                "nbom:exposure",
+                "nbom:controlBoundary",
+                "nbom:sessionProtection",
+                "nbom:authenticityOnly",
+                "nbom:observedBy",
+                "nbom:secrecyLifetimeYears",
+                "nbom:peers"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

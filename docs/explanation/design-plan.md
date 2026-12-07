@@ -28,7 +28,7 @@ and a static export goes stale quickly.
 
 ## Companion files in this bundle
 
-- `../reference/nbom-spec.md` + `../reference/nbom-schema.json` — the draft NBOM (Network BOM) proposal and JSON Schema
+- `../reference/network-profile.md` + `../reference/network-profile.schema.json` — the NBOM (Network BOM), now a small profile of the CBOM, and its JSON Schema
 - `../how-to/ask-your-cloud-provider.md` — support-ticket templates (AWS, Azure, OVHcloud, netcup, STACKIT)
 - `../reference/cryptographic-inventory-register.csv` — the fill-in CBOM register
 - `../../assets/dashboard/` — workflows, blast-radius heatmap, engine animation, real-world race, linkage graph
