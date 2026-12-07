@@ -1,0 +1,51 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "$comment": "DRAFT scaffold. The change / incident / migration processes that PRODUCE the evidence cited in attestation.cdxa.json. Model your real runbooks here so the audit evidence is generated, not asserted.",
+  "formulation": [
+    {
+      "bom-ref": "form-pqc-processes",
+      "workflows": [
+        {
+          "bom-ref": "wf-change",
+          "name": "Change management (cryptographic change)",
+          "description": "Approve and execute an algorithm or key change through the crypto interface",
+          "steps": [
+            { "name": "raise", "description": "TODO: raise change request with asset ref from the register" },
+            { "name": "approve", "description": "Gate: security + asset owner sign-off" },
+            { "name": "swap", "description": "Config change via the single crypto interface (no rebuild)" },
+            { "name": "verify", "description": "KAT + downgrade/fail-closed tests; record result" }
+          ],
+          "outputs": [ { "$comment": "produces ev-drill / ev-register evidence for req-crypto-agility" } ]
+        },
+        {
+          "bom-ref": "wf-incident",
+          "name": "Incident response (key or algorithm compromise)",
+          "description": "Contain, revoke, re-key and audit on suspected compromise",
+          "steps": [
+            { "name": "contain", "description": "Freeze releases / disable the affected signer or key" },
+            { "name": "revoke", "description": "Publish revocation; notify relying parties" },
+            { "name": "re-key", "description": "Issue a new key/root, PQC/hybrid where supported" },
+            { "name": "audit", "description": "Audit what the old key signed/decrypted; record blast radius" }
+          ],
+          "outputs": [ { "$comment": "produces incident evidence; feeds RTO metrics" } ]
+        },
+        {
+          "bom-ref": "wf-migration",
+          "name": "PQC migration runbook",
+          "description": "The crypto-agility runbook, run as a drill and as real response",
+          "steps": [
+            { "name": "discover", "description": "scan / certscan / codescan / cloudscan -> findings" },
+            { "name": "inventory", "description": "Normalise to CBOM + register" },
+            { "name": "prioritise", "description": "Rank by Mosca (X+Y vs Z) and blast radius" },
+            { "name": "deploy-hybrid", "description": "Enable classical + ML-KEM, fail closed" },
+            { "name": "drill", "description": "Force an algorithm swap in staging; measure Y" },
+            { "name": "monitor", "description": "Watch suites, RNG health, new cryptanalysis; re-run discovery" }
+          ],
+          "outputs": [ { "$comment": "produces ev-cbom / ev-register / ev-drill" } ]
+        }
+      ]
+    }
+  ]
+}

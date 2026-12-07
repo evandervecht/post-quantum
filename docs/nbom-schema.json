@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/nbom/0.2/nbom-node.schema.json",
+  "title": "NBOM node (draft 0.2)",
+  "description": "DRAFT community proposal, not an adopted standard. The canonical structured form of a node in a Network Bill of Materials. A node is one of two kinds: a 'service' (L5-L7, aligned with CycloneDX SaaSBOM) or a 'device'/'segment' (L2-L4 network infrastructure, which no existing BOM covers). Every node carries a primary OSI 'layer' tag. In a CycloneDX document these fields may be carried on 'properties' under the 'nbom:' namespace; this schema defines their logical shape.",
+  "type": "object",
+  "required": ["bom-ref", "name", "kind"],
+  "additionalProperties": false,
+  "properties": {
+    "bom-ref": { "type": "string", "description": "Stable reference, unique within the BOM." },
+    "name": { "type": "string" },
+    "kind": {
+      "enum": ["service", "device", "segment"],
+      "description": "service = L5-L7 application/SaaS (use listeners/egress/dataFlows); device = a network device at L2-L4 (router, switch, firewall, LB, VPN concentrator); segment = an L3 network/zone (use interfaces/subnets/routing/tunnels/acls)."
+    },
+    "layer": {
+      "enum": ["link", "internet", "transport", "application"],
+      "description": "Primary OSI/TCP-IP layer the node's crypto operates at: link = L2 (MACsec); internet = L3 (IPsec, RPKI/BGPsec); transport = L4 (TLS, SSH, QUIC); application = L7 (app encryption, JWT, PGP). A tag, not a hierarchy — crypto may span layers; record the primary one."
+    },
+    "exposure": {
+      "enum": ["internet", "vpc", "internal", "loopback"],
+      "description": "How reachable the node is."
+    },
+    "controlBoundary": {
+      "enum": ["self", "config", "provider", "hardware"],
+      "description": "Who can change the crypto/exposure: self = your code; config = your setting on a managed service; provider = you can only ask/migrate off; hardware = silicon, replace."
+    },
+    "provider": { "type": "string", "description": "Who to ask when controlBoundary is not 'self'." },
+    "observedBy": {
+      "enum": ["scan", "iac", "design", "manual"],
+      "description": "Provenance. 'scan' is point-in-time; 'iac'/'design' are declared intent."
+    },
+    "runsOn": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "bom-refs of SBOM components or HBOM components this node runs on. A networkDevice is typically also an HBOM hardware component."
+    },
+    "monitoring": { "type": "array", "items": { "$ref": "#/$defs/monitor" } },
+
+    "listeners": { "type": "array", "items": { "$ref": "#/$defs/listener" }, "description": "Service (L7) ingress." },
+    "egress": { "type": "array", "items": { "$ref": "#/$defs/egress" }, "description": "Service (L7) outbound." },
+    "dataFlows": { "type": "array", "items": { "$ref": "#/$defs/dataFlow" } },
+
+    "interfaces": { "type": "array", "items": { "$ref": "#/$defs/interface" }, "description": "Device/segment (L2-L3) interfaces." },
+    "subnets": { "type": "array", "items": { "$ref": "#/$defs/subnet" } },
+    "routing": { "$ref": "#/$defs/routing" },
+    "tunnels": { "type": "array", "items": { "$ref": "#/$defs/tunnel" } },
+    "acls": { "type": "array", "items": { "$ref": "#/$defs/acl" } }
+  },
+  "$defs": {
+    "listener": {
+      "type": "object",
+      "required": ["port", "transport"],
+      "additionalProperties": false,
+      "properties": {
+        "port": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "transport": { "enum": ["tcp", "udp", "other"] },
+        "appProtocol": { "type": "string", "description": "e.g. https, ssh, ldaps." },
+        "layer": { "enum": ["link", "internet", "transport", "application"] },
+        "cryptoRef": { "type": "string", "description": "bom-ref of the CBOM cryptographic-asset protecting this listener." },
+        "authentication": { "type": ["boolean", "string"] },
+        "observedBy": { "enum": ["scan", "iac", "design", "manual"] }
+      }
+    },
+    "egress": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "toRef": { "type": "string" },
+        "externalHost": { "type": "string" },
+        "port": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "transport": { "enum": ["tcp", "udp", "other"] },
+        "appProtocol": { "type": "string" },
+        "cryptoRef": { "type": "string" },
+        "dataClassification": { "type": "string" }
+      }
+    },
+    "dataFlow": {
+      "type": "object",
+      "required": ["direction"],
+      "additionalProperties": false,
+      "properties": {
+        "source": { "type": "string" },
+        "destination": { "type": "string" },
+        "direction": { "enum": ["in", "out", "bi"] },
+        "layer": { "enum": ["link", "internet", "transport", "application"] },
+        "classification": { "type": "string", "description": "e.g. PII, PHI, secret, public." },
+        "cryptoRef": { "type": "string" },
+        "secrecyLifetimeYears": { "type": "number", "description": "Mosca's X: how long this data must stay confidential." }
+      }
+    },
+    "interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "description": "e.g. eth0, Gi0/1." },
+        "addresses": { "type": "array", "items": { "type": "string" }, "description": "IP/CIDR addresses." },
+        "vlan": { "type": "integer" },
+        "macsec": { "type": "boolean", "description": "L2 MACsec enabled on this link." },
+        "cryptoRef": { "type": "string", "description": "CBOM asset for the link crypto, if any (e.g. MACsec suite)." }
+      }
+    },
+    "subnet": {
+      "type": "object",
+      "required": ["cidr"],
+      "additionalProperties": false,
+      "properties": {
+        "cidr": { "type": "string" },
+        "vrf": { "type": "string" },
+        "zone": { "type": "string", "description": "e.g. dmz, internal, management." }
+      }
+    },
+    "routing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocols": { "type": "array", "items": { "enum": ["bgp", "ospf", "isis", "static", "other"] } },
+        "rpki": { "type": "boolean", "description": "Route-origin validation (uses signatures - CBOM-relevant)." },
+        "bgpsec": { "type": "boolean", "description": "BGPsec path signing (uses signatures - CBOM-relevant)." },
+        "bgpPeers": { "type": "array", "items": { "$ref": "#/$defs/bgpPeer" } }
+      }
+    },
+    "bgpPeer": {
+      "type": "object",
+      "required": ["peerAsn"],
+      "additionalProperties": false,
+      "properties": {
+        "localAsn": { "type": "integer" },
+        "peerAsn": { "type": "integer" },
+        "peerAddress": { "type": "string" },
+        "prefixes": { "type": "array", "items": { "type": "string" } },
+        "sessionProtection": {
+          "enum": ["none", "tcp-md5", "tcp-ao", "ipsec", "tls"],
+          "description": "How the BGP session itself is protected. tcp-md5 is legacy/weak."
+        },
+        "cryptoRef": { "type": "string", "description": "CBOM asset for the session protection, if any." }
+      }
+    },
+    "tunnel": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["ipsec", "macsec", "wireguard", "gre-ipsec", "tls", "other"] },
+        "layer": { "enum": ["link", "internet", "transport", "application"] },
+        "endpoints": { "type": "array", "items": { "type": "string" } },
+        "cryptoRef": { "type": "string", "description": "CBOM asset for the tunnel's key exchange and integrity." }
+      }
+    },
+    "acl": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "direction": { "enum": ["ingress", "egress", "both"] },
+        "ruleCount": { "type": "integer" }
+      }
+    },
+    "monitor": {
+      "type": "object",
+      "required": ["source"],
+      "additionalProperties": false,
+      "properties": {
+        "source": { "enum": ["vpc-flow-logs", "firewall", "service-mesh", "ids", "router-telemetry", "other"] },
+        "sensor": { "type": "string" },
+        "lastObserved": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

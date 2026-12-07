@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PQC — the real-world harvest-now race</title>
+<style>
+  :root{
+    --bg:#f7f7f5;--surface:#ffffff;--surface2:#f1efe8;--border:#e3e1d8;
+    --text:#1f1f1d;--muted:#6c6b64;--accent:#534ab7;--accent-soft:#eeedfe;--radius:12px;
+    --good:#1d9e75;--good-soft:#e1f5ee;--crit:#a32d2d;--crit-soft:#fcebeb;--warn:#ba7517;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#1a1a18;--surface:#242422;--surface2:#2c2c2a;--border:#3a3a37;
+      --text:#eceae2;--muted:#a3a29a;--accent:#afa9ec;--accent-soft:#2a2660;
+      --good:#5dcaa5;--good-soft:#0f3b30;--crit:#f09595;--crit-soft:#3a1414;--warn:#ef9f27;}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 20px 48px}
+  h1{font-size:22px;font-weight:600;margin:0 0 4px}
+  .lede{color:var(--muted);margin:0 0 18px;font-size:14px}
+  .card{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:18px}
+  svg{width:100%;height:auto;display:block}
+  .hl{opacity:.35;transition:opacity .4s}
+  .hl.on{opacity:1}
+  .lost{opacity:0;transition:opacity .5s}
+  .lost.show{opacity:1}
+  .chips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .chip{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+  .chip.safe{background:var(--good-soft);color:var(--good)}
+  .chip.lostc{background:var(--crit-soft);color:var(--crit)}
+  .cap{margin-top:12px;min-height:46px;font-size:15px}
+  .cap b{color:var(--accent)}
+  .controls{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  button{font-family:inherit;font-size:13px;font-weight:500;border-radius:8px;cursor:pointer;
+    padding:8px 14px;border:1px solid var(--border);background:var(--surface2);color:var(--text)}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .dots{display:flex;gap:6px;margin-left:auto}
+  .dots i{width:8px;height:8px;border-radius:50%;background:var(--border);display:block}
+  .dots i.on{background:var(--accent)}
+  .note{color:var(--muted);font-size:12px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The real-world harvest-now race</h1>
+  <p class="lede">Two tracks run in parallel against Q-day. Traffic captured before you migrate is decrypted the moment a capable quantum computer exists.</p>
+  <div class="card">
+    <svg viewBox="0 0 620 300" role="img" aria-label="Timeline: an adversary captures traffic while you migrate; at Q-day, pre-migration traffic is decrypted and post-migration traffic stays safe">
+      <text class="th" x="30" y="30" font-size="13" font-weight="600" fill="var(--text)">Adversary</text>
+      <text class="th" x="30" y="200" font-size="13" font-weight="600" fill="var(--text)">You</text>
+
+      <g class="hl on" id="g-capture">
+        <rect x="60" y="48" width="500" height="34" rx="6" fill="var(--accent)" fill-opacity="0.14" stroke="var(--accent)" stroke-width="1"/>
+        <text x="310" y="69" text-anchor="middle" font-size="12" fill="var(--accent)">capturing encrypted traffic → archive</text>
+      </g>
+
+      <g id="g-defender">
+        <rect x="60" y="170" width="200" height="34" rx="6" fill="var(--crit)" fill-opacity="0.16" stroke="var(--crit)" stroke-width="1"/>
+        <text x="160" y="191" text-anchor="middle" font-size="12" fill="var(--crit)">classical RSA/ECC</text>
+        <rect x="260" y="170" width="300" height="34" rx="6" fill="var(--good)" fill-opacity="0.16" stroke="var(--good)" stroke-width="1"/>
+        <text x="410" y="191" text-anchor="middle" font-size="12" fill="var(--good)">hybrid ML-KEM</text>
+      </g>
+
+      <g class="hl" id="g-lost">
+        <rect class="lost" id="lostrect" x="60" y="48" width="200" height="34" rx="6" fill="var(--crit)" fill-opacity="0.3" stroke="var(--crit)" stroke-width="1.5"/>
+      </g>
+
+      <line x1="60" y1="96" x2="560" y2="96" stroke="var(--border)" stroke-width="1"/>
+      <text x="60" y="250" font-size="11" fill="var(--muted)">now</text>
+
+      <g class="hl" id="g-migrate">
+        <line x1="260" y1="40" x2="260" y2="214" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="260" y="234" text-anchor="middle" font-size="11" font-weight="600" fill="var(--accent)">migrate</text>
+      </g>
+      <g class="hl" id="g-qday">
+        <line x1="440" y1="40" x2="440" y2="214" stroke="var(--crit)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="440" y="234" text-anchor="middle" font-size="11" font-weight="600" fill="var(--crit)">Q-day</text>
+      </g>
+      <text x="560" y="250" text-anchor="end" font-size="11" fill="var(--muted)">future →</text>
+    </svg>
+    <div class="chips" id="chips">
+      <span class="chip" id="chip-pre">Pre-migration data</span>
+      <span class="chip" id="chip-post">Post-migration data</span>
+    </div>
+    <div class="cap" id="cap"></div>
+    <div class="controls">
+      <button class="primary" id="play">⏸ Pause</button>
+      <button id="restart">↺ Restart</button>
+      <div class="dots" id="dots"></div>
+    </div>
+    <p class="note">Mosca's rule: if data secrecy lifetime (X) + migration time (Y) &gt; time to Q-day (Z), you are already exposed. The earlier you migrate, the smaller the red band.</p>
+  </div>
+</div>
+<script>
+const STEPS = [
+  {on:["g-capture"], lost:false, pre:"", post:"", cap:"<b>Today:</b> RSA/ECC protect everything. The clock starts."},
+  {on:["g-capture"], lost:false, pre:"at risk", post:"", cap:"<b>Adversary:</b> records your encrypted traffic to an archive — <b>harvest now</b>, decrypt later."},
+  {on:["g-migrate","g-defender"], lost:false, pre:"", post:"safe", cap:"<b>You migrate</b> to hybrid ML-KEM. Everything after this line is unreadable to a future quantum computer."},
+  {on:["g-capture","g-qday"], lost:false, pre:"at risk", post:"safe", cap:"<b>Adversary waits</b> and runs the cryptanalysis loop as quantum hardware matures, toward Q-day."},
+  {on:["g-qday","g-lost"], lost:true, pre:"lost", post:"safe", cap:"<b>Q-day:</b> a capable quantum computer exists. Everything captured <b>before</b> you migrated is decrypted now."},
+  {on:["g-migrate","g-qday","g-lost","g-defender"], lost:true, pre:"lost", post:"safe", cap:"<b>Verdict:</b> the red band is lost; everything after migration stays safe. Migrating earlier shrinks the red band — that is Mosca."},
+];
+const $ = id => document.getElementById(id);
+let i = 0, playing = true, timer = null;
+$("dots").innerHTML = STEPS.map(() => '<i></i>').join("");
+const dots = $("dots").querySelectorAll("i");
+
+function paint(){
+  const s = STEPS[i];
+  ["g-capture","g-defender","g-migrate","g-qday","g-lost"].forEach(id => {
+    $(id).classList.toggle("on", s.on.includes(id));
+  });
+  $("lostrect").classList.toggle("show", s.lost);
+  const pre = $("chip-pre"), post = $("chip-post");
+  pre.className = "chip" + (s.pre === "lost" ? " lostc" : s.pre === "at risk" ? " lostc" : "");
+  pre.textContent = "Pre-migration data" + (s.pre ? ": " + s.pre : "");
+  post.className = "chip" + (s.post === "safe" ? " safe" : "");
+  post.textContent = "Post-migration data" + (s.post ? ": " + s.post : "");
+  $("cap").innerHTML = s.cap;
+  dots.forEach((d, k) => d.classList.toggle("on", k === i));
+}
+function tick(){ i = (i + 1) % STEPS.length; paint(); }
+function start(){ playing = true; $("play").textContent = "⏸ Pause"; timer = setInterval(tick, 2600); }
+function stop(){ playing = false; $("play").textContent = "▶ Play"; if(timer) clearInterval(timer); timer = null; }
+$("play").onclick = () => playing ? stop() : start();
+$("restart").onclick = () => { stop(); i = 0; paint(); start(); };
+paint(); start();
+</script>
+</body>
+</html>

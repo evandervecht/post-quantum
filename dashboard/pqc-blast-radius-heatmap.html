@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PQC blast-radius heatmap</title>
+<style>
+  :root{
+    --bg:#f7f7f5; --surface:#ffffff; --surface2:#f1efe8; --border:#e3e1d8;
+    --text:#1f1f1d; --muted:#6c6b64; --accent:#534ab7; --accent-soft:#eeedfe; --radius:12px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#1a1a18;--surface:#242422;--surface2:#2c2c2a;--border:#3a3a37;
+      --text:#eceae2;--muted:#a3a29a;--accent:#afa9ec;--accent-soft:#2a2660;}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55}
+  .wrap{max-width:1040px;margin:0 auto;padding:24px 20px 56px}
+  h1{font-size:22px;font-weight:600;margin:0 0 4px}
+  .lede{color:var(--muted);margin:0 0 20px;font-size:14px}
+  .layout{display:grid;grid-template-columns:1fr 360px;gap:22px}
+  @media (max-width:820px){.layout{grid-template-columns:1fr}}
+  .card{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:16px}
+  svg{width:100%;height:auto;display:block}
+  .form{display:flex;flex-direction:column;gap:12px}
+  .form label{font-size:12px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  .form input,.form select{font-family:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--border);
+    border-radius:8px;background:var(--surface2);color:var(--text)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  button{font-family:inherit;font-size:14px;font-weight:500;border-radius:8px;cursor:pointer;padding:9px 14px;border:1px solid var(--border)}
+  .add{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .summary{display:flex;gap:8px;margin:14px 0 6px;flex-wrap:wrap}
+  .chip{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+  th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--border)}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  .score{font-weight:600;padding:2px 8px;border-radius:999px;color:#fff;font-size:12px}
+  .rm{border:none;background:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0 4px}
+  .rm:hover{color:var(--text)}
+  .note{color:var(--muted);font-size:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>PQC blast-radius heatmap</h1>
+  <p class="lede">Add each vendor, service or dependency and pick its options. It lands on the matrix by crypto-agility (x) and blast radius (y). Top-left is where worst-case harvest damage concentrates — act there first.</p>
+
+  <div class="layout">
+    <div class="card">
+      <svg id="map" viewBox="0 0 580 440" role="img" aria-label="Risk matrix: crypto-agility against blast radius"></svg>
+      <div class="summary" id="summary"></div>
+      <table id="tbl"><thead><tr><th>Item</th><th>Tier</th><th>Agility</th><th>Exposure</th><th>Risk</th><th></th></tr></thead><tbody></tbody></table>
+      <p class="note">Risk = exposure × (lack of agility). Exposure rises with Tier, secrecy lifetime and unknown dependencies; agility rises with a swappable design and a PQC roadmap. Nothing is stored — it resets on reload.</p>
+    </div>
+
+    <div class="card">
+      <div class="form">
+        <label>Name<input id="f-name" type="text" placeholder="e.g. Payments KMS"></label>
+        <div class="row2">
+          <label>Tier<select id="f-tier"><option value="0">0 — keys / trust root</option><option value="1">1 — sensitive data</option><option value="2">2 — no sensitive data</option></select></label>
+          <label>Secrecy lifetime<select id="f-secrecy"><option value="long">Long (&gt;5y)</option><option value="medium" selected>Medium (1–5y)</option><option value="short">Short (&lt;1y)</option></select></label>
+        </div>
+        <div class="row2">
+          <label>Crypto-agility<select id="f-agility"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
+          <label>PQC roadmap<select id="f-roadmap"><option value="none">None</option><option value="planned" selected>Planned</option><option value="yes">Yes / shipping</option></select></label>
+        </div>
+        <label>Dependency clarity<select id="f-dep"><option value="unknown">Unknown</option><option value="partial" selected>Partial</option><option value="known">Known / mapped</option></select></label>
+        <button class="add" id="add">+ Add to map</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const V = {
+  tier:{"0":90,"1":55,"2":20}, secrecy:{long:90,medium:55,short:20},
+  agility:{low:15,medium:55,high:90}, roadmap:{none:15,planned:55,yes:90},
+  dep:{unknown:90,partial:55,known:20}
+};
+let items = [];
+const $ = id => document.getElementById(id);
+
+function scoreOf(it){
+  const exposure = Math.round((V.tier[it.tier] + V.secrecy[it.secrecy] + V.dep[it.dep]) / 3);
+  const agility = Math.round((V.agility[it.agility] + V.roadmap[it.roadmap]) / 2);
+  const risk = Math.round(exposure * (100 - agility) / 100);
+  return {exposure, agility, risk};
+}
+function band(r){ return r >= 45 ? "red" : r >= 22 ? "amber" : "green"; }
+function riskColor(r){ const h = Math.max(0, 142 - r * 1.9); return "hsl(" + h + ",62%,44%)"; }
+
+const PX = 70, PR = 490, PT = 20, PB = 380, PW = PR - PX, PH = PB - PT;
+const xA = a => PX + a / 100 * PW;
+const yE = e => PB - e / 100 * PH;
+
+function renderMap(){
+  const parts = [];
+  for(let i = 0; i < 5; i++){ for(let j = 0; j < 5; j++){
+    const ac = i * 20 + 10, ec = j * 20 + 10;
+    const r = ec * (100 - ac) / 100;
+    const x0 = PX + i * (PW / 5), y0 = PB - (j + 1) * (PH / 5);
+    parts.push('<rect x="' + x0 + '" y="' + y0 + '" width="' + (PW/5) + '" height="' + (PH/5) + '" fill="' + riskColor(r) + '" fill-opacity="0.42" stroke="var(--surface)" stroke-width="1"/>');
+  }}
+  // axes labels
+  parts.push('<text x="' + (PX + PW/2) + '" y="422" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text)">Crypto-agility →</text>');
+  parts.push('<text x="' + PX + '" y="400" font-size="11" fill="var(--muted)">low</text>');
+  parts.push('<text x="' + PR + '" y="400" text-anchor="end" font-size="11" fill="var(--muted)">high</text>');
+  parts.push('<text transform="translate(22,' + (PT + PH/2) + ') rotate(-90)" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text)">Blast radius →</text>');
+  parts.push('<text x="52" y="' + (PB - 2) + '" text-anchor="end" font-size="11" fill="var(--muted)">low</text>');
+  parts.push('<text x="52" y="' + (PT + 12) + '" text-anchor="end" font-size="11" fill="var(--muted)">high</text>');
+  parts.push('<text x="' + (PX + 8) + '" y="' + (PT + 16) + '" font-size="11" font-weight="600" fill="#fff">Act first</text>');
+  parts.push('<text x="' + (PR - 8) + '" y="' + (PB - 8) + '" text-anchor="end" font-size="11" font-weight="600" fill="#fff">Lowest risk</text>');
+  // dots
+  items.forEach((it, idx) => {
+    const s = scoreOf(it);
+    const cx = xA(s.agility), cy = yE(s.exposure);
+    parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="8" fill="' + riskColor(s.risk) + '" stroke="var(--surface)" stroke-width="2"/>');
+    const tx = cx + (s.agility > 70 ? -12 : 12), anc = s.agility > 70 ? "end" : "start";
+    parts.push('<text x="' + tx + '" y="' + (cy + 4) + '" text-anchor="' + anc + '" font-size="12" font-weight="500" fill="var(--text)">' + esc(it.name) + '</text>');
+  });
+  $("map").innerHTML = parts.join("");
+}
+function esc(s){ return (s || "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+
+function renderTable(){
+  const tb = $("tbl").querySelector("tbody"); tb.innerHTML = "";
+  items.forEach((it, idx) => {
+    const s = scoreOf(it);
+    const tr = document.createElement("tr");
+    tr.innerHTML = '<td>' + esc(it.name) + '</td><td>' + it.tier + '</td><td>' + s.agility + '</td><td>' + s.exposure +
+      '</td><td><span class="score" style="background:' + riskColor(s.risk) + '">' + s.risk + '</span></td>' +
+      '<td><button class="rm" title="Remove">×</button></td>';
+    tr.querySelector(".rm").onclick = () => { items.splice(idx, 1); render(); };
+    tb.appendChild(tr);
+  });
+}
+function renderSummary(){
+  const c = {red:0, amber:0, green:0};
+  let worst = 0;
+  items.forEach(it => { const r = scoreOf(it).risk; c[band(r)]++; if(r > worst) worst = r; });
+  $("summary").innerHTML =
+    '<span class="chip" style="background:' + riskColor(70) + ';color:#fff">Act first: ' + c.red + '</span>' +
+    '<span class="chip" style="background:' + riskColor(33) + ';color:#fff">Watch: ' + c.amber + '</span>' +
+    '<span class="chip" style="background:' + riskColor(8) + ';color:#fff">OK: ' + c.green + '</span>' +
+    '<span class="chip" style="background:var(--surface2);color:var(--text)">Worst risk: ' + worst + '</span>';
+}
+function render(){ renderMap(); renderTable(); renderSummary(); }
+
+$("add").onclick = () => {
+  const name = $("f-name").value.trim() || ("Item " + (items.length + 1));
+  items.push({name, tier:$("f-tier").value, secrecy:$("f-secrecy").value,
+    agility:$("f-agility").value, roadmap:$("f-roadmap").value, dep:$("f-dep").value});
+  $("f-name").value = "";
+  render();
+};
+
+items = [
+  {name:"Customer API (TLS)", tier:"0", secrecy:"medium", agility:"medium", roadmap:"planned", dep:"partial"},
+  {name:"Code-signing", tier:"0", secrecy:"long", agility:"low", roadmap:"none", dep:"known"},
+  {name:"Data-at-rest (AES)", tier:"1", secrecy:"medium", agility:"high", roadmap:"yes", dep:"known"},
+];
+render();
+</script>
+</body>
+</html>

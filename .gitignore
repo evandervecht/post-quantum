@@ -1,0 +1,5 @@
+pqc-discovery/bin/
+__pycache__/
+*.pyc
+findings.json
+pqcheck-data/

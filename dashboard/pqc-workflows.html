@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PQC workflows — interactive walkthrough</title>
+<style>
+  :root{
+    --bg:#f7f7f5; --surface:#ffffff; --surface2:#f1efe8; --border:#e3e1d8;
+    --text:#1f1f1d; --muted:#6c6b64; --accent:#534ab7; --accent-soft:#eeedfe;
+    --good:#1d9e75; --good-soft:#e1f5ee; --warn:#ba7517; --warn-soft:#faeeda;
+    --crit:#a32d2d; --crit-soft:#fcebeb; --radius:12px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#1a1a18; --surface:#242422; --surface2:#2c2c2a; --border:#3a3a37;
+      --text:#eceae2; --muted:#a3a29a; --accent:#afa9ec; --accent-soft:#2a2660;
+      --good:#5dcaa5; --good-soft:#0f3b30; --warn:#ef9f27; --warn-soft:#3e2a09;
+      --crit:#f09595; --crit-soft:#3a1414;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
+    line-height:1.55;font-size:15px}
+  .wrap{max-width:1080px;margin:0 auto;padding:24px 20px 56px}
+  h1{font-size:22px;font-weight:600;margin:0 0 4px}
+  .lede{color:var(--muted);margin:0 0 20px;font-size:14px}
+  .scenarios{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .scn{border:1px solid var(--border);background:var(--surface);color:var(--text);
+    border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit;
+    display:inline-flex;align-items:center;gap:8px}
+  .scn:hover{border-color:var(--accent)}
+  .scn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .dot{width:8px;height:8px;border-radius:50%}
+  .dot.prevention{background:var(--warn)} .dot.recovery{background:var(--good)}
+  .layout{display:grep;display:grid;grid-template-columns:300px 1fr;gap:20px}
+  @media (max-width:760px){.layout{grid-template-columns:1fr}}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .step{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);
+    padding:10px 12px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;
+    transition:border-color .15s,background .15s}
+  .step:hover{border-color:var(--accent)}
+  .step.active{border-color:var(--accent);background:var(--accent-soft)}
+  .step.done .num{background:var(--good);color:#fff;border-color:var(--good)}
+  .num{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--border);
+    display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--surface2)}
+  .step.active .num{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .step .st{font-size:13px;font-weight:500;padding-top:3px}
+  .panel{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);
+    padding:20px;min-height:320px}
+  .badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;
+    text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px}
+  .badge.prevention{background:var(--warn-soft);color:var(--warn)}
+  .badge.recovery{background:var(--good-soft);color:var(--good)}
+  .panel h2{font-size:18px;font-weight:600;margin:0 0 2px}
+  .pos{color:var(--muted);font-size:13px;margin:0 0 16px}
+  .wwh{display:flex;flex-direction:column;gap:14px}
+  .wwh section{border-left:3px solid var(--border);padding:2px 0 2px 14px}
+  .wwh .k{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--accent);margin-bottom:3px}
+  .wwh .v{font-size:14.5px}
+  .controls{display:flex;gap:8px;align-items:center;margin-top:18px;flex-wrap:wrap}
+  button.ctl{border:1px solid var(--border);background:var(--surface2);color:var(--text);
+    border-radius:8px;padding:8px 14px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit}
+  button.ctl:hover{border-color:var(--accent)}
+  button.ctl:disabled{opacity:.4;cursor:default}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .prog{height:4px;background:var(--surface2);border-radius:999px;overflow:hidden;margin-top:16px}
+  .prog > i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+  .hint{color:var(--muted);font-size:12px;margin-left:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>PQC workflows — interactive walkthrough</h1>
+  <p class="lede">Pick a scenario, press Start, and step through each stage. Green = recovery is possible; amber = prevention only (the damage can't be undone).</p>
+
+  <div class="scenarios" id="scenarios" role="group" aria-label="Scenarios"></div>
+
+  <div class="layout">
+    <ol class="steps" id="steps"></ol>
+    <div class="panel" id="panel" aria-live="polite">
+      <span class="badge" id="badge"></span>
+      <h2 id="stepTitle"></h2>
+      <p class="pos" id="stepPos"></p>
+      <div class="wwh">
+        <section><div class="k">What</div><div class="v" id="what"></div></section>
+        <section><div class="k">Why</div><div class="v" id="why"></div></section>
+        <section><div class="k">How</div><div class="v" id="how"></div></section>
+      </div>
+      <div class="controls">
+        <button class="ctl primary" id="play">▶ Start</button>
+        <button class="ctl" id="prev">← Prev</button>
+        <button class="ctl" id="next">Next →</button>
+        <button class="ctl" id="restart">↺ Restart</button>
+        <span class="hint">← / → to step · Space to play</span>
+      </div>
+      <div class="prog"><i id="progBar"></i></div>
+    </div>
+  </div>
+</div>
+<script>
+const DATA = [
+  {id:"agility", title:"Crypto-agility runbook", kind:"prevention", steps:[
+    {t:"Discover", what:"Run network, certificate-store and source scans across the whole estate.", why:"You can't migrate what you can't see — undiscovered 'shadow' crypto is the biggest blind spot.", how:"Use the pqc-discovery skill: scan / certscan / codescan → findings.json."},
+    {t:"Inventory", what:"Normalise findings into a CBOM and a register.", why:"A structured record is what makes prioritisation and later incident response possible.", how:"Flag quantum-vulnerable algorithms; record secrecy lifetime X, migration time Y, agility, owner and dependencies."},
+    {t:"Prioritise", what:"Rank every asset by urgency.", why:"Time is limited, and harvest-now hits long-lived secrets first.", how:"Mosca's inequality (X + Y vs Z) plus blast radius — trust roots (code-signing, CA, KMS) first."},
+    {t:"Abstract", what:"Put cryptography behind a single interface.", why:"It turns an algorithm swap into a config change, which raises agility and lowers Y.", how:"One central crypto provider/library; no algorithm choices scattered across call sites."},
+    {t:"Deploy hybrid", what:"Enable classical + PQC (ML-KEM) together.", why:"An attacker must break both, and new traffic becomes safe against harvest-now.", how:"Fail closed; never let negotiation drop to classical-only."},
+    {t:"Drill the swap", what:"Force an algorithm change in staging and time it.", why:"That measured time is Y in Mosca — an untested runbook isn't a runbook.", how:"Record the number, remove friction, update the runbook."},
+    {t:"Harden", what:"Use constant-time, masked implementations and validated RNG.", why:"This closes the side-channel route that AI is especially good at exploiting.", how:"TVLA leakage tests in CI; certified crypto libraries."},
+    {t:"Rotate & revoke", what:"Rehearse key rotation and certificate re-issue.", why:"A tested recovery path turns a future crisis into a routine procedure.", how:"Confirm revocation actually propagates to clients."},
+    {t:"Monitor", what:"Watch negotiated suites, RNG health and new cryptanalysis.", why:"Cryptography changes as systems change, so discovery is continuous, not one-off.", how:"Re-run discovery each release; subscribe to NIST and vendor advisories."},
+  ]},
+  {id:"codesign", title:"Forged code-signing key", kind:"recovery", steps:[
+    {t:"Contain", what:"Assume the signing key is compromised and freeze releases.", why:"Every artifact it ever signed is now suspect.", how:"Disable the compromised signer; open an incident."},
+    {t:"Revoke", what:"Revoke the compromised key and its certificate.", why:"Stops newly forged artifacts from validating.", how:"Publish revocation (CRL/OCSP); notify clients."},
+    {t:"Re-key the root", what:"Generate a new signing root, ideally hash-based (SLH-DSA).", why:"Hash-based signatures are the conservative, quantum-safe choice for signing.", how:"Generate in an HSM, tightly scoped to signing."},
+    {t:"Re-sign", what:"Re-sign all current, trusted artifacts with the new key.", why:"Clients need validly signed artifacts to accept updates again.", how:"Rebuild the signing pipeline around the new root."},
+    {t:"Re-push & re-validate", what:"Distribute re-signed artifacts and force clients to re-validate.", why:"Trust in the old signatures must actively stop.", how:"Staged rollout; monitor client acceptance."},
+    {t:"Audit", what:"Audit everything the old key ever signed.", why:"To find malicious artifacts that were already pushed.", how:"Compare against a known-good manifest; remediate."},
+  ]},
+  {id:"pki", title:"CA / PKI root forgeable", kind:"recovery", steps:[
+    {t:"Declare emergency", what:"Treat all certificates under the root as untrusted.", why:"TLS and identity across every connection can be spoofed.", how:"Stand up an incident bridge with stakeholders."},
+    {t:"Rotate the chain", what:"Stand up a new root and intermediate, PQC/hybrid where supported.", why:"The old chain can be forged by the attacker.", how:"New root generated in an HSM."},
+    {t:"Re-issue certs", what:"Re-issue every leaf certificate from the new chain.", why:"Services need valid certs from a trusted chain to run.", how:"Automate via ACME; external-facing first."},
+    {t:"Distribute roots", what:"Push the new root into every trust store.", why:"Clients must trust the new chain before it works.", how:"Device management, OS updates, app bundles."},
+    {t:"Pin PQC, fail closed", what:"Require PQC/hybrid and disable classical-only paths.", why:"Prevents a downgrade back to forgeable crypto.", how:"Policy pin plus protocol conformance tests."},
+    {t:"Monitor", what:"Watch for any use of the old chain.", why:"To catch stragglers and spoofing attempts.", how:"Certificate Transparency logs and telemetry."},
+  ]},
+  {id:"hsm", title:"Side-channel key extraction (HSM)", kind:"recovery", steps:[
+    {t:"Detect", what:"Notice or assume a key leaked via power/timing/EM.", why:"A strong algorithm on a leaky device means the key is gone anyway.", how:"Anomaly detection and TVLA findings."},
+    {t:"Rotate the key", what:"Retire the exposed key and issue a new one.", why:"The old key is burned and can't be trusted.", how:"In-HSM key generation; update all consumers."},
+    {t:"Patch / mask device", what:"Apply constant-time, masked firmware.", why:"Fixes the leak so the new key isn't lost the same way.", how:"Vendor patch, then re-test with TVLA."},
+    {t:"Audit usage", what:"Audit what the old key signed or decrypted.", why:"To size the blast radius.", how:"Logs; re-encrypt or re-sign affected material."},
+    {t:"Add tests", what:"Add leakage tests to CI.", why:"To prevent recurrence on the next build.", how:"TVLA on every build of the crypto path."},
+  ]},
+  {id:"fleet", title:"Embedded fleet, no agility", kind:"recovery", steps:[
+    {t:"Inventory the fleet", what:"Identify devices with baked-in ECC/RSA and their service life.", why:"With no in-field fix, the exposure lasts the device's whole life.", how:"Asset database plus CBOM entries."},
+    {t:"Assess feasibility", what:"Determine whether firmware can be updated at all.", why:"This decides between repair and physical recall.", how:"Check each model's secure-update capability."},
+    {t:"Update if possible", what:"Push hybrid/PQC firmware over the air.", why:"By far the cheapest fix where the device supports it.", how:"Staged OTA rollout with verification."},
+    {t:"Else plan recall", what:"Physically replace devices that can't be updated.", why:"It is the only remaining option for them.", how:"Prioritise by exposure and criticality."},
+    {t:"Design agile-next", what:"Require crypto-agility in the next generation.", why:"So the trap is never repeated.", how:"Swappable crypto and OTA from day one."},
+  ]},
+  {id:"hndl", title:"Harvested traffic (HNDL)", kind:"prevention", steps:[
+    {t:"Accept the loss", what:"Treat already-captured ciphertext as future plaintext.", why:"You cannot un-disclose data — the recovery point is negative.", how:"Put assume-breach + harvest in the threat model."},
+    {t:"Find long-lived secrets", what:"Identify data with a long secrecy lifetime (X).", why:"Those are decrypted first when Q-day arrives.", how:"Use the register's X field and data classification."},
+    {t:"Minimise", what:"Encrypt and retain less, for less time.", why:"What was never stored cannot be harvested.", how:"Data minimisation and strict retention limits."},
+    {t:"Migrate to PQC now", what:"Switch key exchange to ML-KEM / hybrid.", why:"It makes newly captured traffic unreadable.", how:"Fail-closed hybrid TLS."},
+    {t:"Rotate long-lived secrets", what:"Rotate keys and credentials.", why:"Harvested copies then expire worthless.", how:"Short lifetimes and automated rotation."},
+  ]},
+];
+
+let si = 0, ki = 0, playing = false, timer = null;
+const $ = id => document.getElementById(id);
+
+function renderScenarios(){
+  const c = $("scenarios"); c.innerHTML = "";
+  DATA.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "scn"; b.setAttribute("aria-pressed", i === si);
+    b.innerHTML = '<span class="dot ' + s.kind + '"></span>' + s.title;
+    b.onclick = () => { stop(); si = i; ki = 0; renderAll(); };
+    c.appendChild(b);
+  });
+}
+function renderSteps(){
+  const o = $("steps"); o.innerHTML = "";
+  DATA[si].steps.forEach((st, i) => {
+    const li = document.createElement("li");
+    li.className = "step" + (i === ki ? " active" : "") + (i < ki ? " done" : "");
+    li.innerHTML = '<span class="num">' + (i < ki ? "✓" : (i + 1)) + '</span><span class="st">' + st.t + '</span>';
+    li.onclick = () => { stop(); ki = i; renderAll(); };
+    o.appendChild(li);
+  });
+}
+function renderPanel(){
+  const s = DATA[si], st = s.steps[ki];
+  const badge = $("badge");
+  badge.className = "badge " + s.kind;
+  badge.textContent = s.kind === "prevention" ? "Prevention only" : "Recoverable";
+  $("stepTitle").textContent = st.t;
+  $("stepPos").textContent = s.title + " — step " + (ki + 1) + " of " + s.steps.length;
+  $("what").textContent = st.what;
+  $("why").textContent = st.why;
+  $("how").textContent = st.how;
+  $("prev").disabled = ki === 0;
+  $("next").disabled = ki === s.steps.length - 1;
+  $("progBar").style.width = ((ki + 1) / s.steps.length * 100) + "%";
+}
+function renderAll(){ renderScenarios(); renderSteps(); renderPanel(); }
+
+function go(delta){
+  const n = DATA[si].steps.length;
+  const ni = ki + delta;
+  if(ni < 0 || ni >= n){ if(delta > 0) stop(); return; }
+  ki = ni; renderAll();
+}
+function play(){
+  playing = true; $("play").textContent = "⏸ Pause";
+  timer = setInterval(() => {
+    if(ki >= DATA[si].steps.length - 1){ stop(); return; }
+    go(1);
+  }, 3800);
+}
+function stop(){
+  playing = false; if(timer) clearInterval(timer); timer = null;
+  $("play").textContent = ki >= DATA[si].steps.length - 1 ? "↺ Replay" : "▶ Start";
+}
+$("play").onclick = () => {
+  if(playing){ stop(); return; }
+  if(ki >= DATA[si].steps.length - 1) ki = 0;
+  renderAll(); play();
+};
+$("next").onclick = () => { stop(); go(1); };
+$("prev").onclick = () => { stop(); go(-1); };
+$("restart").onclick = () => { stop(); ki = 0; renderAll(); };
+document.addEventListener("keydown", e => {
+  if(e.key === "ArrowRight"){ stop(); go(1); }
+  else if(e.key === "ArrowLeft"){ stop(); go(-1); }
+  else if(e.key === " "){ e.preventDefault(); $("play").click(); }
+});
+renderAll();
+</script>
+</body>
+</html>
