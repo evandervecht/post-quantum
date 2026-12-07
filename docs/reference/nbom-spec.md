@@ -77,7 +77,7 @@ A service (L7), CycloneDX-style with the `nbom:` property namespace:
 
 ```json
 {
-  "bomFormat": "CycloneDX", "specVersion": "1.6",
+  "bomFormat": "CycloneDX", "specVersion": "1.7",
   "services": [{
     "bom-ref": "svc-customer-api", "name": "Customer API",
     "endpoints": ["https://api.example.com"], "authenticated": true,

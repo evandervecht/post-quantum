@@ -1,6 +1,6 @@
 {
   "bomFormat": "CycloneDX",
-  "specVersion": "1.6",
+  "specVersion": "1.7",
   "version": 1,
   "$comment": "DRAFT scaffold. The only org-specific part is definitions.standards (your control mapping) - fill the TODO-CTRL requirements from your framework. Everything else is wired and re-usable.",
   "metadata": {

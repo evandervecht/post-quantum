@@ -17,7 +17,7 @@ Python 3.9+, one script, plus the pinned pqcheck CLI. Observation only. macOS te
 
 ## Outputs
 - `findings.json` — one shape for every source (docs/reference/findings-format.md).
-- `cbom.json` — CycloneDX 1.6, one crypto-asset per distinct algorithm.
+- `cbom.json` — CycloneDX 1.7, one crypto-asset per distinct algorithm.
 - `register.csv` — the 20 columns of the register template; the scan fills what it can observe.
 
 ## Documents

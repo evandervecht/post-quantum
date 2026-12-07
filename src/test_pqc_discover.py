@@ -1,6 +1,9 @@
 """Tests for the pqcheck adapter and classification. Run: python3 -m unittest discover -s src"""
+import argparse
+import json
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -64,6 +67,20 @@ class Adapter(unittest.TestCase):
 
     def test_no_double_count_when_score_is_typed(self):
         self.assertEqual(len(pd.pqcheck_to_findings(TLS_RUN)), 1)
+
+
+class Cbom(unittest.TestCase):
+    def test_cbom_is_cyclonedx_1_7_with_pqcheck_verdict(self):
+        with tempfile.TemporaryDirectory() as d:
+            fin, out = os.path.join(d, "f.json"), os.path.join(d, "c.json")
+            json.dump({"findings": pd.pqcheck_to_findings(TLS_RUN)}, open(fin, "w"))
+            pd.cmd_cbom(argparse.Namespace(inp=fin, out=out))
+            bom = json.load(open(out))
+        self.assertEqual(bom["specVersion"], "1.7")
+        names = {c["name"]: c for c in bom["components"]}
+        props = {p["name"]: p["value"] for p in names["X25519MLKEM768"]["properties"]}
+        self.assertEqual(props["pqc:quantumVulnerable"], "no")
+        self.assertIn("a.example:443=pq-hybrid/60", props["pqc:pqcheckVerdict"])
 
 
 class Classify(unittest.TestCase):

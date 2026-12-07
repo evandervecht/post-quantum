@@ -1,6 +1,6 @@
 {
   "bomFormat": "CycloneDX",
-  "specVersion": "1.6",
+  "specVersion": "1.7",
   "version": 1,
   "$comment": "DRAFT scaffold. The change / incident / migration processes that PRODUCE the evidence cited in attestation.cdxa.json. Model your real runbooks here so the audit evidence is generated, not asserted.",
   "formulation": [

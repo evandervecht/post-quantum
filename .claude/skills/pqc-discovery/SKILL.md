@@ -110,7 +110,7 @@ them into one `findings.json`), then produce the CBOM and register from that fil
    Same authorization rules apply: `probe` and `cloud-aws` touch other systems with your credentials.
    Pinned commit lives in `install.sh`; review the upstream diff before bumping it.
 
-2. **CBOM** — convert the merged findings to a CycloneDX 1.6 Cryptographic Bill of Materials:
+2. **CBOM** — convert the merged findings to a CycloneDX 1.7 Cryptographic Bill of Materials:
 
    ```
    python3 src/pqc_discover.py cbom --in findings.json --out cbom.json

@@ -3,7 +3,7 @@
 
 Subcommands:
   scan      probe hosts/ports; collect TLS/certificate/SSH crypto facts -> findings.json
-  cbom      convert findings.json -> CycloneDX 1.6 CBOM (cbom.json)
+  cbom      convert findings.json -> CycloneDX 1.7 CBOM (cbom.json)
   register  convert findings.json -> register.csv (matches the CBOM register sheet)
   pqcheck   run the pqcheck binary (PQ group probes, downgrade tests, SSH KEXINIT, STARTTLS,
             lockfile deps, Terraform, AWS) and import its verdicts into findings.json
@@ -305,7 +305,7 @@ def cmd_cbom(args):
         if info["libs"]:
             deps.append({"ref": ref, "dependsOn": [lib_ref[l] for l in sorted(info["libs"])]})
     bom = {
-        "bomFormat": "CycloneDX", "specVersion": "1.6",
+        "bomFormat": "CycloneDX", "specVersion": "1.7",
         "serialNumber": "urn:uuid:" + str(uuid.uuid4()), "version": 1,
         "metadata": {"timestamp": now(),
                      "tools": {"components": [{"type": "application", "name": "pqc-discovery",

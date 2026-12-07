@@ -22,7 +22,7 @@
     <img alt="Uses pqcheck" src="https://img.shields.io/badge/uses-pqcheck-00ADD8?logo=go&logoColor=white&style=for-the-badge">
   </a>
   <a href="docs/reference/findings-format.md">
-    <img alt="Outputs CycloneDX CBOM 1.6" src="https://img.shields.io/badge/outputs-CycloneDX%20CBOM%201.6-1F6FEB?style=for-the-badge">
+    <img alt="Outputs CycloneDX CBOM 1.7" src="https://img.shields.io/badge/outputs-CycloneDX%20CBOM%201.7-1F6FEB?style=for-the-badge">
   </a>
   <a href="docs/reference/nbom-spec.md">
     <img alt="NBOM draft" src="https://img.shields.io/badge/spec-NBOM%20draft-673AB7?style=for-the-badge">
@@ -71,7 +71,7 @@ $ python3 src/pqc_discover.py register --in findings.json --out register.csv
 - **Reads managed keys** from AWS KMS and ACM and Azure Key Vault, tagged with the provider.
 - **Runs pqcheck** for what a plain scan can't see: each ML-KEM group offered on its own, TLS 1.0/1.1, SHA-1 and static-RSA downgrade tests, the SSH key exchange offer, STARTTLS services, lockfile dependencies, Terraform and AWS resources.
 - **Classifies** each algorithm as quantum-vulnerable (Shor), fine, or legacy, with a note.
-- **Writes a CBOM:** a CycloneDX 1.6 Cryptographic Bill of Materials, one crypto-asset per distinct algorithm with where it was seen and who provides it.
+- **Writes a CBOM:** a CycloneDX 1.7 Cryptographic Bill of Materials, one crypto-asset per distinct algorithm with where it was seen and who provides it.
 - **Writes a register:** a CSV whose columns match the inventory sheet. The scan fills what it can observe; you fill secrecy years, migration years, agility, owner and priority.
 - **Plans the rest:** the design plan, 13 compound risks, scenarios and disaster recovery, a draft NBOM spec and an audit/attestation scaffold.
 

@@ -33,4 +33,4 @@ Added to a finding by the `pqcheck` command:
 
 ## CBOM
 
-`cbom` writes CycloneDX 1.6. Each `cryptographic-asset` has `pqc:quantumVulnerable`, `pqc:category`, `pqc:note`, `pqc:observedAt` and, when known, `pqc:providedBy` and `pqc:pqcheckVerdict` (`location=family/points`). A hybrid key exchange is `false` and a classical certificate on the same host is `true`: the first protects recorded traffic, the second only matters once a quantum computer can forge an identity live.
+`cbom` writes CycloneDX 1.7. Each `cryptographic-asset` has `pqc:quantumVulnerable` (`yes`, `no` or `unknown`), `pqc:category`, `pqc:note`, `pqc:observedAt` and, when known, `pqc:providedBy` and `pqc:pqcheckVerdict` (`location=family/points`). A hybrid key exchange is `no` and a classical certificate on the same host is `yes`: the first protects recorded traffic, the second only matters once a quantum computer can forge an identity live.

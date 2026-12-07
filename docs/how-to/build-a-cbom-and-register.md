@@ -9,7 +9,7 @@ python3 src/pqc_discover.py register --in findings.json --out register.csv
 
 ## The CBOM
 
-A CycloneDX 1.6 document with one `cryptographic-asset` component per distinct algorithm, and one `library` component per library that provides it. It's compatible with the CycloneDX schema and can go to other CBOM tooling such as the PQCA CBOM Kit. Properties are listed in [Findings format](../reference/findings-format.md#cbom).
+A CycloneDX 1.7 document with one `cryptographic-asset` component per distinct algorithm, and one `library` component per library that provides it. It's compatible with the CycloneDX schema and can go to other CBOM tooling such as the PQCA CBOM Kit. Properties are listed in [Findings format](../reference/findings-format.md#cbom).
 
 ## The register
 
