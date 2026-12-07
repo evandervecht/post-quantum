@@ -37,4 +37,13 @@ An asset keeps its ID when its algorithm changes, so migrating from RSA to ML-DS
 | Agility | Can the algorithm be swapped without a rewrite? |
 | Owner, Priority | Who decides, and how soon? |
 
-If X + Y is longer than the time until a quantum computer can break the algorithm, migrate now. That's Mosca's inequality; see [How PQC Discovery works](../explanation/how-pqc-discovery-works.md).
+## Read the Mosca columns
+
+Once X and Y are filled in, run `register` again. Two derived columns appear (they're refreshed on every run, so don't edit them):
+
+| Column | Meaning |
+|---|---|
+| Mosca slack (yrs) | `Z − (X + Y)`; negative means you're already late |
+| Mosca verdict | `Migrate now` (X + Y > Z), `Tight` (above 75% of Z), `OK`, or `Not at risk` (not quantum-vulnerable) |
+
+Z is the years until a quantum computer can break today's public-key cryptography. It's a planning assumption, not a prediction, and defaults to 10. Set your own: `register --z 8`. Pass the same `--z` to `cbom --register` so the CBOM agrees. See [How PQC Discovery works](../explanation/how-pqc-discovery-works.md) for the reasoning.

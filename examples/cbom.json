@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:8cc1fa9e-5e86-4d12-bbe4-7d28da4d403e",
+  "serialNumber": "urn:uuid:23b14897-c864-4e41-95e0-166606b9d98a",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-07T10:24:52Z",
+    "timestamp": "2026-12-07T10:41:01Z",
     "tools": {
       "components": [
         {
@@ -53,11 +53,11 @@
         },
         {
           "name": "pqc:secrecyYearsMax",
-          "value": "3"
+          "value": "5"
         },
         {
           "name": "pqc:migrateYearsMax",
-          "value": "1"
+          "value": "3"
         },
         {
           "name": "pqc:tierLowest",
@@ -70,6 +70,18 @@
         {
           "name": "pqc:owners",
           "value": "Web platform"
+        },
+        {
+          "name": "pqc:moscaSlackMin",
+          "value": "2"
+        },
+        {
+          "name": "pqc:moscaVerdict",
+          "value": "Tight"
+        },
+        {
+          "name": "pqc:moscaZYears",
+          "value": "10"
         },
         {
           "name": "pqc:pqcheckVerdict",
@@ -114,11 +126,11 @@
         },
         {
           "name": "pqc:secrecyYearsMax",
-          "value": "3"
+          "value": "5"
         },
         {
           "name": "pqc:migrateYearsMax",
-          "value": "1"
+          "value": "3"
         },
         {
           "name": "pqc:tierLowest",
@@ -131,6 +143,18 @@
         {
           "name": "pqc:owners",
           "value": "Web platform"
+        },
+        {
+          "name": "pqc:moscaSlackMin",
+          "value": "2"
+        },
+        {
+          "name": "pqc:moscaVerdict",
+          "value": "Tight"
+        },
+        {
+          "name": "pqc:moscaZYears",
+          "value": "10"
         },
         {
           "name": "pqc:pqcheckVerdict",
@@ -175,11 +199,11 @@
         },
         {
           "name": "pqc:secrecyYearsMax",
-          "value": "3"
+          "value": "5"
         },
         {
           "name": "pqc:migrateYearsMax",
-          "value": "1"
+          "value": "3"
         },
         {
           "name": "pqc:tierLowest",
@@ -192,6 +216,14 @@
         {
           "name": "pqc:owners",
           "value": "Web platform"
+        },
+        {
+          "name": "pqc:moscaVerdict",
+          "value": "Not at risk"
+        },
+        {
+          "name": "pqc:moscaZYears",
+          "value": "10"
         },
         {
           "name": "pqc:pqcheckVerdict",
@@ -255,6 +287,14 @@
           "value": "Dev tooling"
         },
         {
+          "name": "pqc:moscaVerdict",
+          "value": "Not at risk"
+        },
+        {
+          "name": "pqc:moscaZYears",
+          "value": "10"
+        },
+        {
           "name": "pqc:pqcheckVerdict",
           "value": "github.com:22=pq-hybrid/60"
         }
@@ -316,6 +356,18 @@
           "value": "Dev tooling"
         },
         {
+          "name": "pqc:moscaSlackMin",
+          "value": "8.5"
+        },
+        {
+          "name": "pqc:moscaVerdict",
+          "value": "OK"
+        },
+        {
+          "name": "pqc:moscaZYears",
+          "value": "10"
+        },
+        {
           "name": "pqc:pqcheckVerdict",
           "value": "github.com:22=pq-hybrid/60"
         }
@@ -368,6 +420,18 @@
         {
           "name": "pqc:owners",
           "value": "Dev tooling"
+        },
+        {
+          "name": "pqc:moscaSlackMin",
+          "value": "8.5"
+        },
+        {
+          "name": "pqc:moscaVerdict",
+          "value": "OK"
+        },
+        {
+          "name": "pqc:moscaZYears",
+          "value": "10"
         }
       ]
     },
@@ -403,11 +467,11 @@
         },
         {
           "name": "pqc:secrecyYearsMax",
-          "value": "3"
+          "value": "5"
         },
         {
           "name": "pqc:migrateYearsMax",
-          "value": "1"
+          "value": "3"
         },
         {
           "name": "pqc:tierLowest",
@@ -420,6 +484,18 @@
         {
           "name": "pqc:owners",
           "value": "Web platform"
+        },
+        {
+          "name": "pqc:moscaSlackMin",
+          "value": "2"
+        },
+        {
+          "name": "pqc:moscaVerdict",
+          "value": "Tight"
+        },
+        {
+          "name": "pqc:moscaZYears",
+          "value": "10"
         }
       ]
     }

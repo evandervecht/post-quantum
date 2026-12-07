@@ -253,6 +253,51 @@ class NetworkProfile(unittest.TestCase):
                 self.assertIn(r, refs)
 
 
+class MoscaTests(unittest.TestCase):
+    def test_verdicts(self):
+        self.assertEqual(pd.mosca(7, 4, 10), (-1.0, "Migrate now"))   # 11 > 10
+        self.assertEqual(pd.mosca(5, 3, 10), (2.0, "Tight"))          # 8 > 7.5
+        self.assertEqual(pd.mosca(3, 1, 10), (6.0, "OK"))
+        self.assertEqual(pd.mosca(10, 0, 10), (0.0, "Tight"))         # equal is not late
+        self.assertEqual(pd.mosca(99, 99, 10, "No"), (None, "Not at risk"))
+        self.assertEqual(pd.mosca("", "1", 10), (None, ""))
+
+    def test_register_gets_slack_and_verdict_and_z_is_adjustable(self):
+        with tempfile.TemporaryDirectory() as d:
+            fin, out = os.path.join(d, "f.json"), os.path.join(d, "r.csv")
+            json.dump({"findings": pd.pqcheck_to_findings(TLS_RUN)}, open(fin, "w"))
+            pd.cmd_register(argparse.Namespace(inp=fin, out=out, fresh=False, z=10.0))
+            rows = list(csv.DictReader(open(out)))
+            rows[0]["Secrecy yrs (X)"], rows[0]["Migrate yrs (Y)"] = "7", "4"
+            with open(out, "w", newline="") as fh:
+                w = csv.DictWriter(fh, fieldnames=pd.REGISTER_COLUMNS)
+                w.writeheader()
+                w.writerows(rows)
+            pd.cmd_register(argparse.Namespace(inp=fin, out=out, fresh=False, z=10.0))
+            row = list(csv.DictReader(open(out)))[0]
+            self.assertEqual((row["Mosca slack (yrs)"], row["Mosca verdict"]), ("-1", "Migrate now"))
+            pd.cmd_register(argparse.Namespace(inp=fin, out=out, fresh=False, z=20.0))
+            row = list(csv.DictReader(open(out)))[0]
+            self.assertEqual((row["Mosca slack (yrs)"], row["Mosca verdict"]), ("9", "OK"))
+
+    def test_cbom_marks_vulnerable_components_late_but_not_safe_ones(self):
+        (row,) = _rows()
+        row.update({"Secrecy yrs (X)": "7", "Migrate yrs (Y)": "4"})
+        with tempfile.TemporaryDirectory() as d:
+            reg, fin, out = (os.path.join(d, n) for n in ("r.csv", "f.json", "c.json"))
+            with open(reg, "w", newline="") as fh:
+                w = csv.DictWriter(fh, fieldnames=pd.REGISTER_COLUMNS)
+                w.writeheader()
+                w.writerow(row)
+            json.dump({"findings": pd.pqcheck_to_findings(TLS_RUN)}, open(fin, "w"))
+            pd.cmd_cbom(argparse.Namespace(inp=fin, out=out, register=reg, z=10.0))
+            comps = {c["name"]: {p["name"]: p["value"] for p in c["properties"]}
+                     for c in json.load(open(out))["components"]}
+        self.assertEqual(comps["ECDSA"]["pqc:moscaVerdict"], "Migrate now")
+        self.assertEqual(comps["ECDSA"]["pqc:moscaSlackMin"], "-1")
+        self.assertEqual(comps["X25519MLKEM768"]["pqc:moscaVerdict"], "Not at risk")
+
+
 class Classify(unittest.TestCase):
     def test_families(self):
         self.assertEqual(pd.classify_algorithm("ML-DSA-65")["quantum_vulnerable"], "No")

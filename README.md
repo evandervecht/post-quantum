@@ -87,20 +87,38 @@ $ python3 src/pqc_discover.py register --in findings.json --out register.csv
 
 - **Writes a register:** a CSV whose columns match the inventory sheet. The scan fills what it can observe; you fill secrecy years, migration years, agility, owner and priority.
 
+  The scan can't know these, so they're yours to fill:
+
+  | Column | Question to answer |
+  |---|---|
+  | Secrecy yrs (X) | How long must this data stay secret? |
+  | Migrate yrs (Y) | How long will moving it take? |
+  | Agility | Can the algorithm be swapped without a rewrite? |
+  | Owner, Priority | Who decides, and how soon? |
+
+  X and Y feed **Mosca's inequality**. Z is the years until a quantum computer can break today's public-key cryptography. If **X + Y > Z**, the data is already at risk of being recorded now and decrypted later, so migrate now. The register works it out for you in two derived columns, refreshed on every run:
+
+  | Column | Meaning |
+  |---|---|
+  | Mosca slack (yrs) | `Z − (X + Y)`. Negative means you're already late. |
+  | Mosca verdict | `Migrate now` if X + Y > Z, `Tight` if it's above 75% of Z, otherwise `OK`; `Not at risk` for algorithms that aren't quantum-vulnerable. |
+
+  Z is a planning assumption, not a prediction. It defaults to 10 years; set your own with `--z`: `python3 src/pqc_discover.py register --z 8`.
+
   What the scan writes ([`register.csv`](examples/register.csv)): asset, algorithm, quantum-vulnerable, ports, a stable `ID` and what was observed are filled, everything a person must answer is empty.
 
   ```csv
-  Asset / system,Algorithm,Purpose,Quantum-vulnerable?,Tier,...,Secrecy yrs (X),Migrate yrs (Y),Agility,...,Owner,Priority,Status,Notes,...,ID,Observed
-  cloudflare.com:443 (TLS),ECDSA 256,TLS,Yes,,...,,,,...,,,Not started,,...,pqc-6d35c511c7,"TLS 1.3; pqcheck pq-hybrid 60/100 ALARM; still accepts: TLSv1.0, ..."
+  Asset / system,Algorithm,Purpose,Quantum-vulnerable?,Tier,...,Secrecy yrs (X),Migrate yrs (Y),Agility,...,Owner,Priority,Status,Notes,...,ID,Observed,Mosca slack (yrs),Mosca verdict
+  cloudflare.com:443 (TLS),ECDSA 256,TLS,Yes,,...,,,,...,,,Not started,,...,pqc-6d35c511c7,"TLS 1.3; pqcheck pq-hybrid 60/100 ALARM; still accepts: TLSv1.0, ...",,
   ```
 
-  After you fill in your part ([`register-filled.csv`](examples/register-filled.csv), made-up values):
+  After you fill in your part and run `register` again ([`register-filled.csv`](examples/register-filled.csv), made-up values, Z = 10):
 
-  | Asset / system | Algorithm | Quantum-vulnerable? | Tier | X + Y (yrs) | Agility | Owner | Priority | Status |
-  |---|---|---|---|---|---|---|---|---|
-  | cloudflare.com:443 (TLS) | ECDSA 256 | Yes | 1 | 3 + 1 | High | Web platform | P2 | In progress |
-  | github.com:22 (SSH) | ssh-ed25519 | Yes | 2 | 1 + 0.5 | High | Dev tooling | P3 | Waiting on vendor |
-  | main.tf:1 aws_lb_listener.web (Terraform) | old | Yes | 1 | 7 + 1 | Medium | Cloud team | P1 | Not started |
+  | Asset / system | Algorithm | Quantum-vulnerable? | Tier | X + Y (yrs) | Agility | Owner | Priority | Mosca slack | Mosca verdict |
+  |---|---|---|---|---|---|---|---|---|---|
+  | cloudflare.com:443 (TLS) | ECDSA 256 | Yes | 1 | 5 + 3 | High | Web platform | P2 | 2 | Tight |
+  | github.com:22 (SSH) | ssh-ed25519 | Yes | 2 | 1 + 0.5 | High | Dev tooling | P3 | 8.5 | OK |
+  | main.tf:1 aws_lb_listener.web (Terraform) | old | Yes | 1 | 9 + 2 | Medium | Cloud team | P1 | -1 | Migrate now |
 
   Every finding carries a stable `ID`, so the two files stay joined. Run `register` again after the next scan and it **updates your file in place**: it refreshes what was observed and keeps your answers. Hand the filled register to the CBOM and your X, Y, owner and priority ride along on the matching components:
 
@@ -113,10 +131,10 @@ $ python3 src/pqc_discover.py register --in findings.json --out register.csv
 
   A filled row from [`examples/hardware-ot-survey.csv`](examples/hardware-ot-survey.csv) (made-up values). It uses the register's columns, so it appends straight into `register.csv`:
 
-  | Asset / system | Algorithm | Tier | X + Y (yrs) | Agility | Owner | Priority | Status |
-  |---|---|---|---|---|---|---|---|
-  | Boardroom video codec (Floor 4) | SIP-over-TLS; DTLS-SRTP (ECDH) | 1 | 10 + 3 | Low | Facilities | P1 | Vendor asked |
-  | Lobby signage screen | TLS to content service | 3 | 0 + 1 | High | Facilities | P4 | Accepted |
+  | Asset / system | Algorithm | Tier | X + Y (yrs) | Agility | Owner | Priority | Status | Mosca verdict (Z = 10) |
+  |---|---|---|---|---|---|---|---|---|
+  | Boardroom video codec (Floor 4) | SIP-over-TLS; DTLS-SRTP (ECDH) | 1 | 10 + 3 | Low | Facilities | P1 | Vendor asked | Migrate now |
+  | Lobby signage screen | TLS to content service | 3 | 0 + 1 | High | Facilities | P4 | Accepted | OK |
 
 - **Plans the rest:** the design plan (13 compound risks, scenarios and disaster recovery, in the linked live doc), a small [network profile of the CBOM](docs/reference/network-profile.md) (NBOM) and an [audit/attestation scaffold](docs/reference/audit/README.md), each with a worked example.
 
@@ -130,7 +148,8 @@ $ python3 src/pqc_discover.py register --in findings.json --out register.csv
     "properties": [
       { "name": "nbom:layer", "value": "internet" },
       { "name": "nbom:exposure", "value": "internal" },
-      { "name": "nbom:secrecyLifetimeYears", "value": "10" } ] }
+      { "name": "nbom:secrecyLifetimeYears", "value": "10" },
+      { "name": "nbom:migrateYears", "value": "3" } ] }
   ```
 
   An audit attestation ([`examples/attestation.cdxa.json`](examples/attestation.cdxa.json), fictional): a claim cites the CBOM and register as evidence, and an assessor scores how well a control is met:
@@ -194,23 +213,23 @@ Both come from [`examples/`](examples/) and are joined by the finding `ID`. The 
 
 **Register** ([`register-filled.csv`](examples/register-filled.csv))
 
-| ID | Asset | Algorithm | Quantum-vulnerable? | Tier | X + Y (yrs) | Agility | Owner | Priority | Status |
-|---|---|---|---|---|---|---|---|---|---|
-| `pqc-6d35c511c7` | cloudflare.com:443 (TLS) | ECDSA 256 | Yes | 1 | 3 + 1 | High | Web platform | P2 | In progress |
-| `pqc-3a04af0172` | github.com:22 (SSH) | ssh-ed25519 | Yes | 2 | 1 + 0.5 | High | Dev tooling | P3 | Waiting on vendor |
-| `pqc-279ea44eee` | main.tf:1 aws_lb_listener.web (Terraform) | old | Yes | 1 | 7 + 1 | Medium | Cloud team | P1 | Not started |
+| ID | Asset | Algorithm | Quantum-vulnerable? | Tier | X + Y (yrs) | Agility | Owner | Priority | Status | Mosca slack | Mosca verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `pqc-6d35c511c7` | cloudflare.com:443 (TLS) | ECDSA 256 | Yes | 1 | 5 + 3 | High | Web platform | P2 | In progress | 2 | Tight |
+| `pqc-3a04af0172` | github.com:22 (SSH) | ssh-ed25519 | Yes | 2 | 1 + 0.5 | High | Dev tooling | P3 | Waiting on vendor | 8.5 | OK |
+| `pqc-279ea44eee` | main.tf:1 aws_lb_listener.web (Terraform) | old | Yes | 1 | 9 + 2 | Medium | Cloud team | P1 | Not started | -1 | Migrate now |
 
-**CBOM** ([`cbom.json`](examples/cbom.json), built with `--register`)
+**CBOM** ([`cbom.json`](examples/cbom.json), built with `--register`). A component takes the worst Mosca verdict of the findings behind it, except algorithms that aren't quantum-vulnerable, which are `Not at risk` whatever their asset says:
 
-| Component | Type | Primitive / protocol | NIST quantum level | Vulnerable? | Finding IDs | X max | Y max | Priority | Owners |
-|---|---|---|---|---|---|---|---|---|---|
-| ECDSA | algorithm | pke | 0 | yes | `pqc-6d35c511c7` | 3 | 1 | P2 | Web platform |
-| ECDSA-SHA256 | algorithm | signature | 0 | yes | `pqc-6d35c511c7` | 3 | 1 | P2 | Web platform |
-| X25519MLKEM768 | algorithm | kem | 3 | no | `pqc-6d35c511c7` | 3 | 1 | P2 | Web platform |
-| mlkem768x25519-sha256 | algorithm | kem | 3 | no | `pqc-3a04af0172` | 1 | 0.5 | P3 | Dev tooling |
-| ssh-ed25519 | algorithm | pke | 0 | yes | `pqc-3a04af0172` | 1 | 0.5 | P3 | Dev tooling |
-| SSH | protocol | ssh |  |  | `pqc-3a04af0172` | 1 | 0.5 | P3 | Dev tooling |
-| TLS 1.3 | protocol | tls 1.3 |  |  | `pqc-6d35c511c7` | 3 | 1 | P2 | Web platform |
+| Component | Type | Primitive / protocol | NIST quantum level | Vulnerable? | Finding IDs | X max | Y max | Priority | Owners | Mosca slack | Mosca verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ECDSA | algorithm | pke | 0 | yes | `pqc-6d35c511c7` | 5 | 3 | P2 | Web platform | 2 | Tight |
+| ECDSA-SHA256 | algorithm | signature | 0 | yes | `pqc-6d35c511c7` | 5 | 3 | P2 | Web platform | 2 | Tight |
+| X25519MLKEM768 | algorithm | kem | 3 | no | `pqc-6d35c511c7` | 5 | 3 | P2 | Web platform |  | Not at risk |
+| mlkem768x25519-sha256 | algorithm | kem | 3 | no | `pqc-3a04af0172` | 1 | 0.5 | P3 | Dev tooling |  | Not at risk |
+| ssh-ed25519 | algorithm | pke | 0 | yes | `pqc-3a04af0172` | 1 | 0.5 | P3 | Dev tooling | 8.5 | OK |
+| SSH | protocol | ssh |  |  | `pqc-3a04af0172` | 1 | 0.5 | P3 | Dev tooling | 8.5 | OK |
+| TLS 1.3 | protocol | tls 1.3 |  |  | `pqc-6d35c511c7` | 5 | 3 | P2 | Web platform | 2 | Tight |
 
 ## Documentation
 

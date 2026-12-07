@@ -132,6 +132,8 @@ them into one `findings.json`), then produce the CBOM and register from that fil
    asset, not its algorithm or line), written to findings.json, the register and the CBOM.
    **Re-running `register` on an existing file updates it** (matching on ID) and keeps the
    human columns; rows the scan didn't see are kept; `--fresh` overwrites instead.
+   Once X and Y are filled in it also derives `Mosca slack (yrs)` and `Mosca verdict` (X + Y vs Z,
+   `--z`, default 10 years: a planning assumption, ask the user for theirs).
    Pass the filled register to the CBOM to attach X, Y, tier, owner and priority to it:
 
    ```

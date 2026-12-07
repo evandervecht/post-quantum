@@ -42,6 +42,7 @@ Open `register.csv` in a spreadsheet. Each row is one place where cryptography l
 
 - **Algorithm** and **Quantum-vulnerable?** are filled by the scan.
 - **Observed** holds the protocol, cipher, expiry and, if you ran pqcheck, its verdict and the first action it suggests. **Notes** is yours.
+- **Mosca slack (yrs)** and **Mosca verdict** appear once X and Y are filled in and you run `register` again. A verdict of `Migrate now` means X + Y is longer than the years you assume until a quantum computer can break the algorithm (`--z`, default 10).
 - **ID** is a stable key for the row. Keep it: it's how the next scan finds your answers again.
 - **Secrecy yrs (X)**, **Migrate yrs (Y)**, **Owner** and **Priority** are empty on purpose: those need a person who knows the system.
 
