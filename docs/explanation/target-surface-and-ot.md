@@ -1,8 +1,7 @@
 # Target surface — what to inventory (defensive)
 
 Where quantum-vulnerable cryptography hides. A network + certificate + source scan finds perhaps a
-third; the rest comes from asset databases, vendor attestations and manual survey. (The active
-discovery tooling itself is intentionally not in this review pack.)
+third; the rest comes from asset databases, vendor attestations and manual survey.
 
 ## Software & protocol (beyond TLS)
 
