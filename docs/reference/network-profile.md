@@ -9,7 +9,7 @@ An earlier draft modelled the whole network (interfaces, subnets, routing, tunne
 A quantum-vulnerable algorithm isn't equally urgent everywhere. Two things decide how urgent it is:
 
 - **Exposure:** an internet-facing RSA endpoint can be recorded by anyone, an isolated internal one can't.
-- **Secrecy lifetime (Mosca's X):** traffic that must stay secret for ten years is already at risk from harvest-now-decrypt-later, traffic that's worthless tomorrow isn't.
+- **Secrecy lifetime (Mosca's X) and migration time (Y):** if X + Y is longer than Z, the years until a quantum computer can break the algorithm, the link is already late. Traffic that must stay secret for ten years and takes three years to migrate is at risk from harvest-now-decrypt-later; traffic that's worthless tomorrow isn't.
 
 The CBOM says *what* cryptography is used. The register says *who owns it and what X and Y are*. Neither says what a **link** is: the tunnel between two data centres, the BGP session to a carrier, the route-origin validation a router relies on. Those links carry crypto that no scan of a host or a repo sees, so this profile gives them a place.
 
@@ -37,7 +37,8 @@ No new node types. A link is a CycloneDX `cryptographic-asset` with `assetType: 
 | `nbom:layer` | `link`, `internet`, `transport`, `application` | Primary layer the crypto sits at. A tag, not a hierarchy: TLS straddles several. Lower-layer crypto protects everything above it. |
 | `nbom:exposure` | `internet`, `partner`, `internal`, `isolated` | Who can record the traffic. |
 | `nbom:controlBoundary` | `self`, `config`, `provider`, `hardware` | Who can change the crypto: you, a setting, a provider or the silicon. |
-| `nbom:secrecyLifetimeYears` | number | Mosca's X for what the link carries. `0` for authenticity-only links. |
+| `nbom:secrecyLifetimeYears` | number | Mosca's **X**: years what the link carries must stay secret. `0` for authenticity-only links. |
+| `nbom:migrateYears` | number | Mosca's **Y**: years it would take to move the link to post-quantum crypto. |
 | `nbom:authenticityOnly` | `true`, `false` | Signatures only: forgeable by a quantum computer, but nothing to harvest. |
 | `nbom:sessionProtection` | `none`, `md5`, `tcp-ao`, `ipsec`, `tls` | How a routing session is protected. |
 | `nbom:peers` | free text | The two ends of a tunnel or session. |
@@ -61,6 +62,7 @@ Every link also points at the algorithms that protect it with the CycloneDX-nati
     { "name": "nbom:peers", "value": "dc-a, dc-b" },
     { "name": "nbom:exposure", "value": "internal" },
     { "name": "nbom:secrecyLifetimeYears", "value": "10" },
+    { "name": "nbom:migrateYears", "value": "3" },
     { "name": "nbom:observedBy", "value": "iac" } ] }
 ```
 
@@ -69,7 +71,7 @@ The tunnel has a hybrid ML-KEM exchange *and* an ECDH P-256 one, so it's protect
 ## 5. How it fits the rest
 
 - **CBOM:** the links *are* CBOM assets. `pqc_discover.py` already emits TLS and SSH protocol assets from scans; tunnels and routing links are declared by hand or from IaC.
-- **Register:** the register's Internet-facing? and Secrecy yrs (X) columns hold the same facts per asset. `cbom --register` already carries X onto CBOM components as `pqc:secrecyYearsMax`; `nbom:secrecyLifetimeYears` is the same idea for links you write by hand.
+- **Register:** the register's Internet-facing?, Secrecy yrs (X) and Migrate yrs (Y) columns hold the same facts per asset, and its Mosca verdict compares X + Y with Z. `cbom --register` carries them onto CBOM components as `pqc:secrecyYearsMax`, `pqc:migrateYearsMax` and `pqc:moscaVerdict`; `nbom:secrecyLifetimeYears` and `nbom:migrateYears` are the same X and Y for links you write by hand. Z is set once, with `--z`.
 - **HBOM and SBOM:** a router or firewall that terminates a link is an HBOM component; link its `bom-ref` with a `dependencies` entry as you would any other.
 
 ## 6. Decisions and open questions

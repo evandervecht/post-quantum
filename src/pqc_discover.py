@@ -340,6 +340,31 @@ def protocol_of(rec):
     return None
 
 
+# Mosca's inequality: if X (years the data must stay secret) + Y (years to migrate) is longer than
+# Z (years until a quantum computer can break the algorithm), you are already late.
+# Z is a planning assumption, not a prediction: set --z to your own.
+DEFAULT_Z = 10.0
+TIGHT = 0.75  # X + Y beyond this share of Z is "Tight"
+
+
+def mosca(x, y, z, quantum_vulnerable="Yes"):
+    """Return (slack_years, verdict) or (None, '') when X or Y is missing."""
+    if str(quantum_vulnerable).strip().lower() == "no":
+        return None, "Not at risk"
+    x, y = _num(x), _num(y)
+    if x is None or y is None:
+        return None, ""
+    slack = z - (x + y)
+    if x + y > z:
+        return slack, "Migrate now"
+    if x + y > TIGHT * z:
+        return slack, "Tight"
+    return slack, "OK"
+
+
+VERDICT_ORDER = ["Migrate now", "Tight", "OK", "Not at risk"]
+
+
 def _num(v):
     try:
         return float(str(v).strip())
@@ -353,7 +378,7 @@ def register_by_id(path):
         return {r["ID"]: r for r in csv.DictReader(fh) if r.get("ID")}
 
 
-def human_props(rows):
+def human_props(rows, z=DEFAULT_Z, qv=None):
     """Aggregate people's register answers for the findings behind one CBOM component."""
     xs = [n for n in (_num(r.get("Secrecy yrs (X)")) for r in rows) if n is not None]
     ys = [n for n in (_num(r.get("Migrate yrs (Y)")) for r in rows) if n is not None]
@@ -372,6 +397,16 @@ def human_props(rows):
         out.append(("pqc:priorityHighest", prios[0]))
     if owners:
         out.append(("pqc:owners", ", ".join(owners)))
+    # an algorithm that is not quantum-vulnerable is never "late", whatever its asset says
+    scored = [mosca(r.get("Secrecy yrs (X)"), r.get("Migrate yrs (Y)"), z,
+                    qv or r.get("Quantum-vulnerable?", "Yes")) for r in rows]
+    scored = [(sl, v) for sl, v in scored if v]
+    if scored:
+        slacks = [sl for sl, _ in scored if sl is not None]
+        if slacks:
+            out.append(("pqc:moscaSlackMin", fmt(min(slacks))))
+        out.append(("pqc:moscaVerdict", min((v for _, v in scored), key=VERDICT_ORDER.index)))
+        out.append(("pqc:moscaZYears", fmt(z)))
     return [{"name": n, "value": v} for n, v in out]
 
 
@@ -379,6 +414,7 @@ def cmd_cbom(args):
     data = json.load(open(args.inp))
     assign_ids(data["findings"])
     reg = register_by_id(args.register) if getattr(args, "register", None) else {}
+    z = getattr(args, "z", DEFAULT_Z)
     agg = {}
     for rec in data["findings"]:
         loc = rec.get("location") or "%s:%s" % (rec.get("host"), rec.get("port"))
@@ -415,7 +451,8 @@ def cmd_cbom(args):
             {"name": "pqc:observedAt", "value": ", ".join(sorted(info["locations"]))},
         ]
         props.append({"name": "pqc:findingIds", "value": ", ".join(sorted(info["ids"]))})
-        props += human_props([reg[i] for i in sorted(info["ids"]) if i in reg])
+        props += human_props([reg[i] for i in sorted(info["ids"]) if i in reg], z,
+                              cl["quantum_vulnerable"])
         if info["pq"]:
             props.append({"name": "pqc:pqcheckVerdict", "value": ", ".join(sorted(info["pq"]))})
         if info["libs"]:
@@ -459,7 +496,7 @@ def cmd_cbom(args):
                                       "value": ", ".join(sorted(e["at"]))},
                                      {"name": "pqc:findingIds",
                                       "value": ", ".join(sorted(e["ids"]))}]
-                      + human_props([reg[i] for i in sorted(e["ids"]) if i in reg])})
+                      + human_props([reg[i] for i in sorted(e["ids"]) if i in reg], z)})
     bom = {
         "bomFormat": "CycloneDX", "specVersion": "1.7",
         "serialNumber": "urn:uuid:" + str(uuid.uuid4()), "version": 1,
@@ -900,10 +937,12 @@ REGISTER_COLUMNS = ["Asset / system", "Algorithm", "Purpose", "Quantum-vulnerabl
                     "Tier", "Hardware-rooted?", "Secrecy yrs (X)", "Migrate yrs (Y)",
                     "Agility", "Dependencies", "Provider", "Owner", "Priority",
                     "Status", "Notes", "Control", "Compute", "Internet-facing?",
-                    "Ports", "Monitored where", "ID", "Observed"]
+                    "Ports", "Monitored where", "ID", "Observed", "Mosca slack (yrs)",
+                    "Mosca verdict"]
 # Refreshed from the scan on every run; everything else belongs to the people.
 OBSERVED_COLUMNS = ("Asset / system", "Algorithm", "Purpose", "Quantum-vulnerable?", "Ports",
                     "Observed")
+# Mosca columns are derived from the people's X and Y, so they are recomputed on every run.
 FILL_IF_BLANK = ("Dependencies", "Provider")
 
 
@@ -994,10 +1033,19 @@ def cmd_register(args):
         with open(args.out, newline="") as fh:
             existing = list(csv.DictReader(fh))
         rows, stats = merge_register(existing, fresh)
+    z = getattr(args, "z", DEFAULT_Z)
+    late = 0
+    for row in rows:
+        slack, verdict = mosca(row["Secrecy yrs (X)"], row["Migrate yrs (Y)"], z,
+                               row["Quantum-vulnerable?"])
+        row["Mosca slack (yrs)"] = "%g" % slack if slack is not None else ""
+        row["Mosca verdict"] = verdict
+        late += verdict == "Migrate now"
     with open(args.out, "w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=REGISTER_COLUMNS)
         writer.writeheader()
         writer.writerows(rows)
+    print("[+] Mosca with Z=%g years: %d row(s) say Migrate now" % (z, late), file=sys.stderr)
     if stats:
         print("[+] %d register row(s) -> %s (updated %d, new %d, kept %d not seen this run, "
               "%d got an ID)" % (len(rows), args.out, stats["updated"], stats["new"],
@@ -1058,6 +1106,8 @@ def main():
     c = sub.add_parser("cbom", help="findings.json -> CycloneDX CBOM")
     c.add_argument("--in", dest="inp", default="findings.json")
     c.add_argument("--out", default="cbom.json")
+    c.add_argument("--z", type=float, default=DEFAULT_Z,
+                   help="Mosca's Z in years (default %g); used with --register" % DEFAULT_Z)
     c.add_argument("--register", help="register.csv: attach its X, Y, tier, owner and priority "
                    "to the matching components, joined on ID")
     c.set_defaults(func=cmd_cbom)
@@ -1065,6 +1115,9 @@ def main():
     r = sub.add_parser("register", help="findings.json -> register.csv")
     r.add_argument("--in", dest="inp", default="findings.json")
     r.add_argument("--out", default="register.csv")
+    r.add_argument("--z", type=float, default=DEFAULT_Z,
+                   help="years until a quantum computer can break today's public-key crypto "
+                   "(Mosca's Z; a planning assumption, default %g)" % DEFAULT_Z)
     r.add_argument("--fresh", action="store_true",
                    help="overwrite --out instead of updating it (drops your filled-in columns)")
     r.set_defaults(func=cmd_register)

@@ -32,6 +32,10 @@
           "value": "3"
         },
         {
+          "name": "nbom:migrateYears",
+          "value": "1"
+        },
+        {
           "name": "nbom:controlBoundary",
           "value": "config"
         },
@@ -151,6 +155,10 @@
           "value": "3"
         },
         {
+          "name": "nbom:migrateYears",
+          "value": "1"
+        },
+        {
           "name": "nbom:observedBy",
           "value": "scan"
         }
@@ -190,6 +198,10 @@
         {
           "name": "nbom:secrecyLifetimeYears",
           "value": "10"
+        },
+        {
+          "name": "nbom:migrateYears",
+          "value": "3"
         },
         {
           "name": "nbom:observedBy",

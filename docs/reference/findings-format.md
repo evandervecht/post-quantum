@@ -49,9 +49,12 @@ With `cbom --register register.csv`, the people's answers for those findings are
 | `pqc:tierLowest` | the lowest Tier number |
 | `pqc:priorityHighest` | the first Priority in sort order (`P1` beats `P2`) |
 | `pqc:owners` | every distinct Owner |
+| `pqc:moscaSlackMin` | the smallest `Z − (X + Y)` among the findings |
+| `pqc:moscaVerdict` | the worst verdict among the findings (`Migrate now`, `Tight`, `OK`, `Not at risk`); always `Not at risk` for an algorithm that isn't quantum-vulnerable |
+| `pqc:moscaZYears` | the Z used (`--z`) |
 
 ## Register
 
-Columns are the [register template](cryptographic-inventory-register.csv)'s, ending with `ID` and `Observed`. The scan owns `Asset / system`, `Algorithm`, `Purpose`, `Quantum-vulnerable?`, `Ports` and `Observed`, and fills `Dependencies` and `Provider` only when blank. Everything else, including `Notes` and `Status`, is yours.
+Columns are the [register template](cryptographic-inventory-register.csv)'s, ending with `ID`, `Observed`, `Mosca slack (yrs)` and `Mosca verdict`. The two Mosca columns are derived from Secrecy yrs (X), Migrate yrs (Y) and `--z`, and recomputed on every run. The scan owns `Asset / system`, `Algorithm`, `Purpose`, `Quantum-vulnerable?`, `Ports` and `Observed`, and fills `Dependencies` and `Provider` only when blank. Everything else, including `Notes` and `Status`, is yours.
 
 `register` updates an existing file: rows match on `ID` (an older register without IDs matches on the `Asset / system` text and gets IDs), the scan's columns are refreshed, yours are kept, rows the scan didn't see are kept untouched, and new findings are appended. Rows with no ID that no finding matches, such as [survey](../how-to/survey-hardware-and-ot.md) rows, get `pqc-m-` plus a hash of the asset name. `--fresh` overwrites instead.

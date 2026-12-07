@@ -2,7 +2,15 @@
 
 ## The problem it answers
 
-An attacker can record encrypted traffic today and decrypt it once a quantum computer exists ("harvest now, decrypt later"). So the question for each piece of cryptography isn't only "is it breakable?" but "how long does this data need to stay secret, and how long will migrating take?" If the sum is longer than the time until the algorithm breaks, you're already late (Mosca's inequality).
+An attacker can record encrypted traffic today and decrypt it once a quantum computer exists ("harvest now, decrypt later"). So the question for each piece of cryptography isn't only "is it breakable?" but "is there enough time left?". Mosca's inequality turns that into three numbers:
+
+| | Meaning | Who knows it |
+|---|---|---|
+| **X** | years the data must stay secret | the data's owner |
+| **Y** | years it takes to migrate the system | the system's owner |
+| **Z** | years until a quantum computer can break today's public-key cryptography | nobody; it's a planning assumption |
+
+If **X + Y > Z**, you're already late: data recorded today will still matter when it can be read, and the migration won't be finished before then. PQC Discovery asks you for X and Y per asset (the register's Secrecy yrs and Migrate yrs columns), takes Z from `--z` (default 10), and computes the slack `Z − (X + Y)` and a verdict: `Migrate now`, `Tight` (X + Y above 75% of Z), `OK`, or `Not at risk` for algorithms a quantum computer doesn't break. The same verdict is carried onto the CBOM.
 
 You can't answer that for what you can't see. PQC Discovery is the "find it and write it down" step; the [design plan](design-plan.md) covers what to do with the list.
 
