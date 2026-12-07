@@ -54,7 +54,7 @@
     ],
     "affirmation": {
       "statement": "TODO: signed affirmation of the above",
-      "signatories": [ { "name": "TODO", "role": "TODO" } ]
+      "signatories": [ { "name": "TODO", "role": "TODO", "organization": { "name": "TODO" }, "externalReference": { "type": "other", "url": "TODO: where the signed affirmation lives" } } ]
     }
   }
 }

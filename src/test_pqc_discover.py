@@ -81,6 +81,24 @@ class Cbom(unittest.TestCase):
         props = {p["name"]: p["value"] for p in names["X25519MLKEM768"]["properties"]}
         self.assertEqual(props["pqc:quantumVulnerable"], "no")
         self.assertIn("a.example:443=pq-hybrid/60", props["pqc:pqcheckVerdict"])
+        algo = names["X25519MLKEM768"]["cryptoProperties"]["algorithmProperties"]
+        self.assertEqual((algo["primitive"], algo["nistQuantumSecurityLevel"]), ("kem", 3))
+        self.assertEqual(names["ECDSA"]["cryptoProperties"]["algorithmProperties"]
+                         ["nistQuantumSecurityLevel"], 0)
+        proto = names["TLS 1.3"]["cryptoProperties"]["protocolProperties"]
+        self.assertEqual((proto["type"], proto["version"]), ("tls", "1.3"))
+        self.assertIn(names["X25519MLKEM768"]["bom-ref"], proto["cryptoRefArray"])
+
+    def test_ssh_is_not_reported_as_tls(self):
+        with tempfile.TemporaryDirectory() as d:
+            fin, out = os.path.join(d, "f.json"), os.path.join(d, "c.json")
+            run = dict(SSH_RUN)
+            run["handshakes"] = [dict(run["handshakes"][0], protocol="SSH-2.0")]
+            json.dump({"findings": pd.pqcheck_to_findings(run)}, open(fin, "w"))
+            pd.cmd_cbom(argparse.Namespace(inp=fin, out=out))
+            names = [c["name"] for c in json.load(open(out))["components"]]
+        self.assertIn("SSH", names)
+        self.assertFalse([n for n in names if n.startswith("TLS")])
 
 
 class Classify(unittest.TestCase):

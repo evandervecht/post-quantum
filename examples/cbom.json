@@ -1,0 +1,259 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:29352f1c-0699-479d-8f81-fd557de1168e",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-07T10:16:23Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqc-discovery",
+          "version": "0.2"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "54969d7a-a31d-4420-9a67-a7b30c19f1f8",
+      "name": "ECDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "unknown"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqc:quantumVulnerable",
+          "value": "yes"
+        },
+        {
+          "name": "pqc:category",
+          "value": "public-key"
+        },
+        {
+          "name": "pqc:note",
+          "value": "breakable by Shor's algorithm on a large quantum computer"
+        },
+        {
+          "name": "pqc:observedAt",
+          "value": "cloudflare.com:443"
+        },
+        {
+          "name": "pqc:pqcheckVerdict",
+          "value": "cloudflare.com:443=pq-hybrid/60"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "0a7e0988-16aa-4e53-aa2b-2784ac9e8b6d",
+      "name": "ECDSA-SHA256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "unknown"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqc:quantumVulnerable",
+          "value": "yes"
+        },
+        {
+          "name": "pqc:category",
+          "value": "public-key"
+        },
+        {
+          "name": "pqc:note",
+          "value": "breakable by Shor's algorithm on a large quantum computer"
+        },
+        {
+          "name": "pqc:observedAt",
+          "value": "cloudflare.com:443"
+        },
+        {
+          "name": "pqc:pqcheckVerdict",
+          "value": "cloudflare.com:443=pq-hybrid/60"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "99e109a3-6d36-4f94-aa52-c11326a6f8af",
+      "name": "X25519MLKEM768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "cryptoFunctions": [
+            "unknown"
+          ],
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "pqc:quantumVulnerable",
+          "value": "no"
+        },
+        {
+          "name": "pqc:category",
+          "value": "pqc"
+        },
+        {
+          "name": "pqc:note",
+          "value": "post-quantum algorithm"
+        },
+        {
+          "name": "pqc:observedAt",
+          "value": "cloudflare.com:443"
+        },
+        {
+          "name": "pqc:pqcheckVerdict",
+          "value": "cloudflare.com:443=pq-hybrid/60"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "9fa9f3b0-4cab-4b4e-9523-99acac9a9227",
+      "name": "mlkem768x25519-sha256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "cryptoFunctions": [
+            "unknown"
+          ],
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "pqc:quantumVulnerable",
+          "value": "no"
+        },
+        {
+          "name": "pqc:category",
+          "value": "pqc"
+        },
+        {
+          "name": "pqc:note",
+          "value": "post-quantum algorithm"
+        },
+        {
+          "name": "pqc:observedAt",
+          "value": "github.com:22"
+        },
+        {
+          "name": "pqc:pqcheckVerdict",
+          "value": "github.com:22=pq-hybrid/60"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ad4f42f9-5dce-4093-a55e-f4d719404181",
+      "name": "ssh-ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "unknown"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqc:quantumVulnerable",
+          "value": "yes"
+        },
+        {
+          "name": "pqc:category",
+          "value": "public-key"
+        },
+        {
+          "name": "pqc:note",
+          "value": "breakable by Shor's algorithm on a large quantum computer"
+        },
+        {
+          "name": "pqc:observedAt",
+          "value": "github.com:22"
+        },
+        {
+          "name": "pqc:pqcheckVerdict",
+          "value": "github.com:22=pq-hybrid/60"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "e26c53eb-f3bf-4ccf-b730-3c228a8e7a50",
+      "name": "SSH",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ssh",
+          "cipherSuites": [
+            {
+              "name": "chacha20-poly1305@openssh.com"
+            }
+          ],
+          "cryptoRefArray": [
+            "9fa9f3b0-4cab-4b4e-9523-99acac9a9227",
+            "ad4f42f9-5dce-4093-a55e-f4d719404181"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqc:observedAt",
+          "value": "github.com:22"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "23e5d0c9-e98f-43cf-8f87-3015c45ef6d5",
+      "name": "TLS 1.3",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cipherSuites": [
+            {
+              "name": "TLS_AES_128_GCM_SHA256"
+            }
+          ],
+          "cryptoRefArray": [
+            "0a7e0988-16aa-4e53-aa2b-2784ac9e8b6d",
+            "54969d7a-a31d-4420-9a67-a7b30c19f1f8",
+            "99e109a3-6d36-4f94-aa52-c11326a6f8af"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqc:observedAt",
+          "value": "cloudflare.com:443"
+        }
+      ]
+    }
+  ]
+}

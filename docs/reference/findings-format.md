@@ -34,3 +34,5 @@ Added to a finding by the `pqcheck` command:
 ## CBOM
 
 `cbom` writes CycloneDX 1.7. Each `cryptographic-asset` has `pqc:quantumVulnerable` (`yes`, `no` or `unknown`), `pqc:category`, `pqc:note`, `pqc:observedAt` and, when known, `pqc:providedBy` and `pqc:pqcheckVerdict` (`location=family/points`). A hybrid key exchange is `no` and a classical certificate on the same host is `yes`: the first protects recorded traffic, the second only matters once a quantum computer can forge an identity live.
+
+Each algorithm also carries `primitive` (a post-quantum key exchange is `kem`, not `key-agree`) and `nistQuantumSecurityLevel`: 1 to 5 when the name carries a parameter set (ML-KEM-768 is 3), `0` for quantum-vulnerable public-key algorithms, and omitted when we can't tell. Each distinct TLS version and SSH gets a `protocol` asset with its cipher suites and a `cryptoRefArray` pointing at the algorithms observed with it.

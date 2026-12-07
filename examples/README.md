@@ -1,0 +1,23 @@
+# Examples
+
+Real tool output, plus the parts a person fills in. Regenerate the first four with:
+
+```sh
+cd examples
+python3 ../src/pqc_discover.py pqcheck probe --targets cloudflare.com,ssh://github.com --out findings.json
+python3 ../src/pqc_discover.py pqcheck terraform --targets tf --out findings.json --merge
+python3 ../src/pqc_discover.py cbom --in findings.json --out cbom.json
+python3 ../src/pqc_discover.py register --in findings.json --out register.csv
+```
+
+| File | What it is | Made by |
+|---|---|---|
+| [`findings.json`](findings.json) | One finding per probed service and Terraform resource, with pqcheck's verdicts. Taken 7 December 2026 from two public hosts and the toy [`tf/main.tf`](tf/main.tf). | the tool |
+| [`cbom.json`](cbom.json) | CycloneDX 1.7 CBOM: algorithms with their NIST quantum level, and TLS and SSH protocol assets. Validates against the official schema. | the tool |
+| [`register.csv`](register.csv) | The register as the scan leaves it: observed columns filled, the rest empty. | the tool |
+| [`register-filled.csv`](register-filled.csv) | The same rows after a person added tier, secrecy years (X), migration years (Y), agility, owner, priority and status. **The values are made up for illustration.** | the tool + a person |
+| [`hardware-ot-survey.csv`](hardware-ot-survey.csv) | Two devices from the [hardware and OT survey](../docs/how-to/survey-hardware-and-ot.md), filled in. **Made-up values.** | a person |
+| [`nbom-service.json`](nbom-service.json) | A service in the draft [NBOM spec](../docs/reference/nbom-spec.md), as CycloneDX 1.7. Validates. | hand-written |
+| [`attestation.cdxa.json`](attestation.cdxa.json) | The [audit scaffold](../docs/reference/audit/README.md) filled in: a control, claims, evidence that points at the files above, an attestation and an affirmation. **Fictional organisations and scores.** Validates. | hand-written |
+
+The 13-risk register and the scenario and disaster-recovery write-ups are not in this repo: they live in the live document linked from the [design plan](../docs/explanation/design-plan.md).

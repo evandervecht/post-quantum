@@ -81,9 +81,9 @@ A service (L7), CycloneDX-style with the `nbom:` property namespace:
   "services": [{
     "bom-ref": "svc-customer-api", "name": "Customer API",
     "endpoints": ["https://api.example.com"], "authenticated": true,
-    "data": [{ "flow": "bi-directional", "classification": "PII",
-      "properties": [{ "name": "nbom:secrecyLifetimeYears", "value": "3" }] }],
+    "data": [{ "flow": "bi-directional", "classification": "PII" }],
     "properties": [
+      { "name": "nbom:secrecyLifetimeYears", "value": "3" },
       { "name": "nbom:kind", "value": "service" },
       { "name": "nbom:layer", "value": "transport" },
       { "name": "nbom:exposure", "value": "internet" },

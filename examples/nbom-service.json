@@ -1,0 +1,61 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "services": [
+    {
+      "bom-ref": "svc-customer-api",
+      "name": "Customer API",
+      "endpoints": [
+        "https://api.example.com"
+      ],
+      "authenticated": true,
+      "data": [
+        {
+          "flow": "bi-directional",
+          "classification": "PII"
+        }
+      ],
+      "properties": [
+        {
+          "name": "nbom:secrecyLifetimeYears",
+          "value": "3"
+        },
+        {
+          "name": "nbom:kind",
+          "value": "service"
+        },
+        {
+          "name": "nbom:layer",
+          "value": "transport"
+        },
+        {
+          "name": "nbom:exposure",
+          "value": "internet"
+        },
+        {
+          "name": "nbom:controlBoundary",
+          "value": "config"
+        },
+        {
+          "name": "nbom:cryptoRef",
+          "value": "crypto-rsa2048-ecdhe"
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-rsa2048-ecdhe",
+      "name": "RSA-2048 + ECDHE"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "svc-customer-api",
+      "dependsOn": [
+        "crypto-rsa2048-ecdhe"
+      ]
+    }
+  ]
+}

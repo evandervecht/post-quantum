@@ -73,7 +73,8 @@ $ python3 src/pqc_discover.py register --in findings.json --out register.csv
 - **Classifies** each algorithm as quantum-vulnerable (Shor), fine, or legacy, with a note.
 - **Writes a CBOM:** a CycloneDX 1.7 Cryptographic Bill of Materials, one crypto-asset per distinct algorithm with where it was seen and who provides it.
 - **Writes a register:** a CSV whose columns match the inventory sheet. The scan fills what it can observe; you fill secrecy years, migration years, agility, owner and priority.
-- **Plans the rest:** the design plan, 13 compound risks, scenarios and disaster recovery, a draft NBOM spec and an audit/attestation scaffold.
+- **Surveys what no scan reaches:** a questionnaire and template for HSMs, TPMs, secure elements, secure-boot roots and meeting-room and building devices, whose rows join the register.
+- **Plans the rest:** the design plan (13 compound risks, scenarios and disaster recovery, in the linked live doc), a draft [NBOM spec](docs/reference/nbom-spec.md) and an [audit/attestation scaffold](docs/reference/audit/README.md), each with a [worked example](examples/).
 
 It only observes. It never attacks, cracks or weakens anything. Findings stay on your machine, in a file you choose.
 
@@ -109,12 +110,24 @@ python3 src/pqc_discover.py register --in findings.json --out register.csv
 
 The same steps are available to Claude Code as the `pqc-discovery` skill in [`.claude/skills/`](.claude/skills/pqc-discovery/SKILL.md).
 
+## Examples
+
+[`examples/`](examples/) has real output and filled-in samples. This is [`register-filled.csv`](examples/register-filled.csv): the first three columns come from the scan (and pqcheck's verdict lands in Notes); X, Y, agility, owner and priority are a person's answers. The values here are made up.
+
+| Asset / system | Algorithm | Quantum-vulnerable? | X + Y (yrs) | Agility | Owner | Priority |
+|---|---|---|---|---|---|---|
+| cloudflare.com:443 (TLS) | ECDSA 256 | Yes | 3 + 1 | High | Web platform | P2 |
+| github.com:22 (SSH) | ssh-ed25519 | Yes | 1 + 0.5 | High | Dev tooling | P3 |
+| main.tf:1 aws_lb_listener.web (Terraform) | old | Yes | 7 + 1 | Medium | Cloud team | P1 |
+
+Also there: the [CBOM](examples/cbom.json), the [hardware and OT survey](examples/hardware-ot-survey.csv), an [NBOM service](examples/nbom-service.json) and a worked [audit attestation](examples/attestation.cdxa.json) that cites the CBOM and register as evidence.
+
 ## Documentation
 
 The docs follow [Diátaxis](https://diataxis.fr/); start at [docs/README.md](docs/README.md).
 
 - **Tutorial:** [Getting started](docs/tutorials/getting-started.md)
-- **How-to:** [Scan a network](docs/how-to/scan-a-network.md) · [Import pqcheck results](docs/how-to/import-pqcheck-results.md) · [Build a CBOM and register](docs/how-to/build-a-cbom-and-register.md) · [Ask your cloud provider](docs/how-to/ask-your-cloud-provider.md)
+- **How-to:** [Scan a network](docs/how-to/scan-a-network.md) · [Import pqcheck results](docs/how-to/import-pqcheck-results.md) · [Build a CBOM and register](docs/how-to/build-a-cbom-and-register.md) · [Survey hardware and OT](docs/how-to/survey-hardware-and-ot.md) · [Ask your cloud provider](docs/how-to/ask-your-cloud-provider.md)
 - **Reference:** [CLI](docs/reference/cli.md) · [Findings format](docs/reference/findings-format.md) · [Algorithm map](docs/reference/algorithm-map.md) · [NBOM spec](docs/reference/nbom-spec.md) · [Audit scaffold](docs/reference/audit/README.md) · [Stability](docs/reference/stability.md)
 - **Explanation:** [How PQC Discovery works](docs/explanation/how-pqc-discovery-works.md) · [Design plan](docs/explanation/design-plan.md) · [Target surface and OT](docs/explanation/target-surface-and-ot.md) · [Interactive dashboards](https://evandervecht.github.io/post-quantum/)
 
@@ -129,7 +142,7 @@ Scope per version is in [SPEC.md](SPEC.md).
 **Maybe later**, still being thought through:
 
 - **NBOM generation:** emit the draft Network BOM from scan results, not only specify it.
-- **Hardware and OT survey:** a guided questionnaire for what no scan reaches (HSMs, TPMs, meeting-room devices).
+- **An interactive `survey` command:** ask the hardware and OT questions in the terminal and write the rows for you. Today it's a [questionnaire and CSV template](docs/how-to/survey-hardware-and-ot.md) you fill in by hand.
 
 **Not planned.** PQC Discovery is about knowing where the cryptography is, not about breaking or changing it.
 

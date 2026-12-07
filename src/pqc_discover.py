@@ -261,6 +261,43 @@ def algos_in(rec):
     return out
 
 
+NIST_LEVEL = [(r"MLKEM512|ML-KEM-512", 1), (r"MLKEM768|ML-KEM-768", 3),
+              (r"MLKEM1024|ML-KEM-1024", 5), (r"MLDSA44|ML-DSA-44", 2),
+              (r"MLDSA65|ML-DSA-65", 3), (r"MLDSA87|ML-DSA-87", 5)]
+
+
+def crypto_primitive(name, default):
+    """CycloneDX primitive: a PQC key exchange is a kem, not 'key-agree'."""
+    n = name.upper().replace("-", "")
+    if classify_algorithm(name)["category"] == "pqc":
+        if "KEM" in n or "KYBER" in n or "SNTRUP" in n:
+            return "kem"
+        if "DSA" in n or "SPHINCS" in n or "FALCON" in n:
+            return "signature"
+    return default
+
+
+def nist_quantum_level(name):
+    """NIST PQC category 1-5 when the name carries a parameter set; 0 for quantum-vulnerable
+    public-key crypto (none of the categories are met); None when we can't tell."""
+    for pat, lvl in NIST_LEVEL:
+        if re.search(pat, name, re.I):
+            return lvl
+    if classify_algorithm(name)["quantum_vulnerable"] == "Yes":
+        return 0
+    return None
+
+
+def protocol_of(rec):
+    """(type, version) of a finding's protocol, or None."""
+    if rec.get("ssh_banner") or rec.get("service") == "SSH":
+        return "ssh", None
+    if rec.get("tls_version"):
+        m = re.search(r"(\d(?:\.\d)?)", rec["tls_version"])
+        return "tls", (m.group(1) if m else None)
+    return None
+
+
 def cmd_cbom(args):
     data = json.load(open(args.inp))
     agg = {}
@@ -281,10 +318,16 @@ def cmd_cbom(args):
     lib_ref = {l: str(uuid.uuid4()) for l in all_libs}
     comps = [{"type": "library", "bom-ref": lib_ref[l], "name": l} for l in all_libs]
     deps = []
+    algo_ref = {}
     for name in sorted(agg):
         info = agg[name]
         cl = classify_algorithm(name)
         ref = str(uuid.uuid4())
+        algo_props = {"primitive": crypto_primitive(name, info["primitive"]),
+                      "cryptoFunctions": ["unknown"]}
+        lvl = nist_quantum_level(name)
+        if lvl is not None:
+            algo_props["nistQuantumSecurityLevel"] = lvl
         props = [
             {"name": "pqc:quantumVulnerable", "value": str(cl["quantum_vulnerable"]).lower()},
             {"name": "pqc:category", "value": cl["category"]},
@@ -298,12 +341,38 @@ def cmd_cbom(args):
         comps.append({
             "type": "cryptographic-asset", "bom-ref": ref, "name": name,
             "cryptoProperties": {"assetType": "algorithm",
-                                 "algorithmProperties": {"primitive": info["primitive"],
-                                                         "cryptoFunctions": ["unknown"]}},
+                                 "algorithmProperties": algo_props},
             "properties": props,
         })
+        algo_ref[name] = ref
         if info["libs"]:
             deps.append({"ref": ref, "dependsOn": [lib_ref[l] for l in sorted(info["libs"])]})
+    # one protocol asset per (type, version): TLS 1.3, SSH, ... linked to its algorithms
+    protos = {}
+    for rec in data["findings"]:
+        key = protocol_of(rec)
+        if not key:
+            continue
+        e = protos.setdefault(key, {"suites": set(), "refs": set(), "at": set()})
+        e["at"].add(rec.get("location") or "%s:%s" % (rec.get("host"), rec.get("port")))
+        if rec.get("cipher"):
+            e["suites"].add(rec["cipher"])
+        for name, _ in algos_in(rec):
+            if name in algo_ref:
+                e["refs"].add(algo_ref[name])
+    for (ptype, ver), e in sorted(protos.items(), key=lambda kv: (kv[0][0], kv[0][1] or "")):
+        pprops = {"type": ptype}
+        if ver:
+            pprops["version"] = ver
+        if e["suites"]:
+            pprops["cipherSuites"] = [{"name": n} for n in sorted(e["suites"])]
+        if e["refs"]:
+            pprops["cryptoRefArray"] = sorted(e["refs"])
+        comps.append({"type": "cryptographic-asset", "bom-ref": str(uuid.uuid4()),
+                      "name": ptype.upper() + (" " + ver if ver else ""),
+                      "cryptoProperties": {"assetType": "protocol", "protocolProperties": pprops},
+                      "properties": [{"name": "pqc:observedAt",
+                                      "value": ", ".join(sorted(e["at"]))}]})
     bom = {
         "bomFormat": "CycloneDX", "specVersion": "1.7",
         "serialNumber": "urn:uuid:" + str(uuid.uuid4()), "version": 1,
