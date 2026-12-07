@@ -72,9 +72,65 @@ $ python3 src/pqc_discover.py register --in findings.json --out register.csv
 - **Runs pqcheck** for what a plain scan can't see: each ML-KEM group offered on its own, TLS 1.0/1.1, SHA-1 and static-RSA downgrade tests, the SSH key exchange offer, STARTTLS services, lockfile dependencies, Terraform and AWS resources.
 - **Classifies** each algorithm as quantum-vulnerable (Shor), fine, or legacy, with a note.
 - **Writes a CBOM:** a CycloneDX 1.7 Cryptographic Bill of Materials, one crypto-asset per distinct algorithm with where it was seen and who provides it.
+
+  One component from [`examples/cbom.json`](examples/cbom.json). The hybrid key exchange is `kem`, NIST level 3 and not quantum-vulnerable; the ECDSA certificate key on the same host gets level 0 and `yes`:
+
+  ```json
+  { "type": "cryptographic-asset", "name": "X25519MLKEM768",
+    "cryptoProperties": { "assetType": "algorithm",
+      "algorithmProperties": { "primitive": "kem", "nistQuantumSecurityLevel": 3 } },
+    "properties": [
+      { "name": "pqc:quantumVulnerable", "value": "no" },
+      { "name": "pqc:observedAt", "value": "cloudflare.com:443" },
+      { "name": "pqc:pqcheckVerdict", "value": "cloudflare.com:443=pq-hybrid/60" } ] }
+  ```
+
 - **Writes a register:** a CSV whose columns match the inventory sheet. The scan fills what it can observe; you fill secrecy years, migration years, agility, owner and priority.
+
+  What the scan writes ([`register.csv`](examples/register.csv)): asset, algorithm, quantum-vulnerable, ports and notes are filled, everything else is empty.
+
+  ```csv
+  Asset / system,Algorithm,Purpose,Quantum-vulnerable?,Tier,...,Secrecy yrs (X),Migrate yrs (Y),Agility,...,Owner,Priority,Status,Notes
+  cloudflare.com:443 (TLS),ECDSA 256,TLS,Yes,,...,,,,...,,,Not started,"TLS 1.3; pqcheck pq-hybrid 60/100 ALARM; still accepts: TLSv1.0, TLSv1.1, ..."
+  ```
+
+  After you fill in your part ([`register-filled.csv`](examples/register-filled.csv), made-up values):
+
+  | Asset / system | Algorithm | Quantum-vulnerable? | Tier | X + Y (yrs) | Agility | Owner | Priority | Status |
+  |---|---|---|---|---|---|---|---|---|
+  | cloudflare.com:443 (TLS) | ECDSA 256 | Yes | 1 | 3 + 1 | High | Web platform | P2 | In progress |
+  | github.com:22 (SSH) | ssh-ed25519 | Yes | 2 | 1 + 0.5 | High | Dev tooling | P3 | Waiting on vendor |
+  | main.tf:1 aws_lb_listener.web (Terraform) | old | Yes | 1 | 7 + 1 | Medium | Cloud team | P1 | Not started |
+
 - **Surveys what no scan reaches:** a questionnaire and template for HSMs, TPMs, secure elements, secure-boot roots and meeting-room and building devices, whose rows join the register.
-- **Plans the rest:** the design plan (13 compound risks, scenarios and disaster recovery, in the linked live doc), a draft [NBOM spec](docs/reference/nbom-spec.md) and an [audit/attestation scaffold](docs/reference/audit/README.md), each with a [worked example](examples/).
+
+  A filled row from [`examples/hardware-ot-survey.csv`](examples/hardware-ot-survey.csv) (made-up values). It uses the register's columns, so it appends straight into `register.csv`:
+
+  | Asset / system | Algorithm | Tier | X + Y (yrs) | Agility | Owner | Priority | Status |
+  |---|---|---|---|---|---|---|---|
+  | Boardroom video codec (Floor 4) | SIP-over-TLS; DTLS-SRTP (ECDH) | 1 | 10 + 3 | Low | Facilities | P1 | Vendor asked |
+  | Lobby signage screen | TLS to content service | 3 | 0 + 1 | High | Facilities | P4 | Accepted |
+
+- **Plans the rest:** the design plan (13 compound risks, scenarios and disaster recovery, in the linked live doc), a draft [NBOM spec](docs/reference/nbom-spec.md) and an [audit/attestation scaffold](docs/reference/audit/README.md), each with a worked example.
+
+  An NBOM service ([`examples/nbom-service.json`](examples/nbom-service.json)): the network layer described as CycloneDX, with the data's secrecy lifetime (Mosca's X) and a link to the crypto it uses:
+
+  ```json
+  { "services": [{ "name": "Customer API", "endpoints": ["https://api.example.com"],
+      "properties": [
+        { "name": "nbom:kind", "value": "service" },
+        { "name": "nbom:secrecyLifetimeYears", "value": "3" },
+        { "name": "nbom:cryptoRef", "value": "crypto-rsa2048-ecdhe" } ] }] }
+  ```
+
+  An audit attestation ([`examples/attestation.cdxa.json`](examples/attestation.cdxa.json), fictional): a claim cites the CBOM and register as evidence, and an assessor scores how well a control is met:
+
+  ```json
+  { "claims": [{ "bom-ref": "claim-cbom", "predicate": "A cryptographic inventory (CBOM) is maintained and current",
+      "evidence": ["ev-cbom", "ev-register"] }],
+    "attestations": [{ "map": [{ "requirement": "req-crypto-inventory", "claims": ["claim-cbom"],
+      "conformance": { "score": 0.6, "rationale": "CBOM covers network and Terraform; cloud keys not yet surveyed." } }] }] }
+  ```
 
 It only observes. It never attacks, cracks or weakens anything. Findings stay on your machine, in a file you choose.
 
