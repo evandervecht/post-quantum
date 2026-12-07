@@ -116,7 +116,7 @@ The docs follow [Diátaxis](https://diataxis.fr/); start at [docs/README.md](doc
 - **Tutorial:** [Getting started](docs/tutorials/getting-started.md)
 - **How-to:** [Scan a network](docs/how-to/scan-a-network.md) · [Import pqcheck results](docs/how-to/import-pqcheck-results.md) · [Build a CBOM and register](docs/how-to/build-a-cbom-and-register.md) · [Ask your cloud provider](docs/how-to/ask-your-cloud-provider.md)
 - **Reference:** [CLI](docs/reference/cli.md) · [Findings format](docs/reference/findings-format.md) · [Algorithm map](docs/reference/algorithm-map.md) · [NBOM spec](docs/reference/nbom-spec.md) · [Audit scaffold](docs/reference/audit/README.md) · [Stability](docs/reference/stability.md)
-- **Explanation:** [How PQC Discovery works](docs/explanation/how-pqc-discovery-works.md) · [Design plan](docs/explanation/design-plan.md) · [Target surface and OT](docs/explanation/target-surface-and-ot.md) · [Interactive dashboards](assets/dashboard/)
+- **Explanation:** [How PQC Discovery works](docs/explanation/how-pqc-discovery-works.md) · [Design plan](docs/explanation/design-plan.md) · [Target surface and OT](docs/explanation/target-surface-and-ot.md) · [Interactive dashboards](https://evandervecht.github.io/post-quantum/)
 
 ## Roadmap
 

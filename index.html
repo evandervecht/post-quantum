@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PQC Discovery — dashboards</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: light dark; --bg:#0F1B33; --fg:#E8EEF9; --mut:#9FB0CC; --card:#16264A; --line:#24386A; --teal:#2DD4BF; --coral:#FF7A59; }
+  @media (prefers-color-scheme: light) { :root { --bg:#F6F8FC; --fg:#0F1B33; --mut:#51607C; --card:#fff; --line:#D6DEEC; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width:960px; margin:0 auto; padding:48px 20px 64px; }
+  header { text-align:center; margin-bottom:36px; }
+  header img { width:96px; height:96px; }
+  h1 { margin:12px 0 4px; font-size:2rem; }
+  header p { margin:0 auto; max-width:620px; color:var(--mut); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+  a.card { display:block; padding:20px; background:var(--card); border:1px solid var(--line); border-radius:12px; color:inherit; text-decoration:none; transition:transform .12s, border-color .12s; }
+  a.card:hover, a.card:focus-visible { transform:translateY(-2px); border-color:var(--teal); outline:none; }
+  a.card h2 { margin:0 0 6px; font-size:1.1rem; color:var(--teal); }
+  a.card p { margin:0; color:var(--mut); font-size:.95rem; }
+  footer { margin-top:36px; text-align:center; color:var(--mut); font-size:.9rem; }
+  footer a { color:var(--coral); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="assets/logo.svg" alt="PQC Discovery logo">
+    <h1>PQC Discovery dashboards</h1>
+    <p>Interactive companions to the post-quantum migration plan. Everything runs in your browser; nothing is sent anywhere.</p>
+  </header>
+  <div class="grid">
+    <a class="card" href="assets/dashboard/pqc-workflows.html"><h2>Workflows</h2><p>Pick a scenario and step through it, from discovery to migration.</p></a>
+    <a class="card" href="assets/dashboard/pqc-blast-radius-heatmap.html"><h2>Blast-radius heatmap</h2><p>Add vendors and dependencies and watch the risk score move.</p></a>
+    <a class="card" href="assets/dashboard/pqc-engine-animation.html"><h2>Engine animation</h2><p>An RSA-2048 worked example through the System 1 + System 2 loop.</p></a>
+    <a class="card" href="assets/dashboard/pqc-realworld-race.html"><h2>Harvest-now race</h2><p>Record today, decrypt later: the race against Q-day (Mosca).</p></a>
+    <a class="card" href="assets/dashboard/pqc-linkage-graph.html"><h2>Linkage graph</h2><p>Evidence to controls to law: how an inventory feeds an audit.</p></a>
+  </div>
+  <footer>
+    <a href="https://github.com/evandervecht/post-quantum">Source and docs on GitHub</a>
+  </footer>
+</main>
+</body>
+</html>
